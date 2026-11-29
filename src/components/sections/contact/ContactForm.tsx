@@ -530,7 +530,17 @@ export function ContactForm() {
                 <IconBadge><PinGlyph /></IconBadge>
                 <div>
                   <p className="text-sm font-medium">Visit Us</p>
-                  <p className="text-sm text-muted">{contactInfo.address}</p>
+                  <p className="text-sm text-muted">
+                    {contactInfo.address}{" "}
+                    <a
+                      href={contactInfo.mapUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="whitespace-nowrap text-accent underline hover:text-accent/80"
+                    >
+                      View on Map
+                    </a>
+                  </p>
                 </div>
               </li>
 
