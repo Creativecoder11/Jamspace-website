@@ -66,7 +66,7 @@ export function Footer() {
   const [isBrochureOpen, setIsBrochureOpen] = useState(false);
   const closeBrochure = useCallback(() => setIsBrochureOpen(false), []);
 
-  // "Brochure" opens the flip book; Cmd/Ctrl/Shift/middle-click still opens the PDF itself.
+  // "Brochure" opens the flip book here; Cmd/Ctrl/Shift/middle-click opens its own page.
   const handleBrochureClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
@@ -442,7 +442,7 @@ export function Footer() {
                   <ul className="mt-3 space-y-1.5 text-sm text-muted md:mt-4 md:space-y-3">
                     {column.links.map((link) => (
                       <li key={link.href}>
-                        {link.href === brochure.href ? (
+                        {link.href === brochure.previewHref ? (
                           <a
                             href={link.href}
                             onClick={handleBrochureClick}

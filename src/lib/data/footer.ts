@@ -23,7 +23,7 @@ export const footerColumns: FooterColumn[] = [
   {
     title: "Resources",
     links: [
-      { label: brochure.title, href: brochure.href },
+      { label: brochure.title, href: brochure.previewHref },
       { label: "FAQs", href: "/contact#faq" },
       { label: "Privacy Policy", href: "/privacy-policy" },
       { label: "Terms & Conditions", href: "/terms-and-conditions" },

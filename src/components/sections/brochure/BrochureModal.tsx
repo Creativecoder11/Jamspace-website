@@ -350,7 +350,7 @@ export function BrochureModal({ onClose }: { onClose: () => void }) {
             }
           >
             <a
-              href={brochure.href}
+              href={brochure.downloadHref}
               download={brochure.downloadName}
               onClick={() => trackBrochureDownload("brochure_modal")}
               aria-label="Download brochure (PDF)"
