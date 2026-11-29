@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { useLenis } from "lenis/react";
-import { ChevronLeft, ChevronRight, Download, Maximize2, Minimize2, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, Maximize2, Minimize2, RotateCwSquare, X } from "lucide-react";
 import type { PageFlip } from "page-flip";
 import { gsap } from "@/lib/animations/gsap";
 import { brochure } from "@/lib/data/brochure";
@@ -13,6 +13,26 @@ type Status = "loading" | "ready" | "error";
 
 /** Below this stage width the book shows one page at a time. */
 const PORTRAIT_BELOW = 768;
+
+/** A phone on its side: one page, full screen, with the controls at its sides. */
+const SIDEWAYS_PHONE_QUERY = "(pointer: coarse) and (orientation: landscape) and (max-height: 500px)";
+/** A phone held upright: one page across the screen, with a hint to rotate it. */
+const UPRIGHT_PHONE_QUERY = "(pointer: coarse) and (orientation: portrait) and (max-width: 767px)";
+
+function useMediaQuery(query: string) {
+  return useSyncExternalStore(
+    useCallback(
+      (onChange: () => void) => {
+        const media = window.matchMedia(query);
+        media.addEventListener("change", onChange);
+        return () => media.removeEventListener("change", onChange);
+      },
+      [query],
+    ),
+    () => window.matchMedia(query).matches,
+    () => false,
+  );
+}
 
 const PLACEHOLDER_CLASS = "flex h-full w-full items-center justify-center p-4 text-center text-sm text-muted";
 
@@ -40,6 +60,7 @@ function fillPage(page: HTMLElement, src: PdfPage, index: number, total: number)
 /**
  * Full-screen brochure reader: the PDF rendered as a flip book with page curl.
  * Drag a page corner, click a page, use the arrows or ← → to turn pages.
+ * The pages are landscape, so rotating a phone lets a page fill the screen.
  */
 export function BrochureModal({ onClose }: { onClose: () => void }) {
   const lenis = useLenis();
@@ -64,6 +85,9 @@ export function BrochureModal({ onClose }: { onClose: () => void }) {
   const [isFullscreen, setIsFullscreen] = useState(false);
   // Client-only component (loaded with ssr: false), so document is available.
   const [canFullscreen] = useState(() => Boolean(document.fullscreenEnabled));
+
+  const isFullView = useMediaQuery(SIDEWAYS_PHONE_QUERY);
+  const isUprightPhone = useMediaQuery(UPRIGHT_PHONE_QUERY);
 
   const pageCount = pdf?.total ?? 0;
 
@@ -122,7 +146,7 @@ export function BrochureModal({ onClose }: { onClose: () => void }) {
   }, [lenis]);
 
   // Size the book to the stage: the largest two-page spread that fits, or one page at a
-  // time on narrow screens.
+  // time on narrow screens and rotated phones.
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage || !pdf) return;
@@ -130,7 +154,7 @@ export function BrochureModal({ onClose }: { onClose: () => void }) {
     const measure = () => {
       const { clientWidth: w, clientHeight: h } = stage;
       if (!w || !h) return;
-      const portrait = w < PORTRAIT_BELOW;
+      const portrait = isFullView || w < PORTRAIT_BELOW;
       const cols = portrait ? 1 : 2;
       let pageH = h;
       let pageW = pageH * pdf.ratio;
@@ -156,7 +180,7 @@ export function BrochureModal({ onClose }: { onClose: () => void }) {
       window.clearTimeout(timer);
       observer.disconnect();
     };
-  }, [pdf]);
+  }, [pdf, isFullView]);
 
   // Build (or rebuild after a resize) the flip book, keeping the current page.
   useEffect(() => {
@@ -301,18 +325,30 @@ export function BrochureModal({ onClose }: { onClose: () => void }) {
         className="relative flex h-full w-full flex-col bg-[#efebe4]"
       >
         {/* Toolbar */}
-        <div className="flex h-16 shrink-0 items-center justify-between gap-4 border-b border-border px-4 md:h-18 md:px-6">
+        <div
+          className={
+            isFullView
+              ? "pointer-events-none absolute inset-y-0 right-0 z-10 w-14 py-2"
+              : "flex h-16 shrink-0 items-center justify-between gap-4 border-b border-border px-4 md:h-18 md:px-6"
+          }
+        >
           <div className="flex items-baseline gap-4">
-            <h2 id={titleId} className="text-xl font-normal md:text-2xl">
+            <h2 id={titleId} className={isFullView ? "sr-only" : "text-xl font-normal md:text-2xl"}>
               {brochure.title}
             </h2>
-            {status === "ready" && (
+            {status === "ready" && !isFullView && (
               <span className="hidden text-sm tabular-nums text-muted md:inline" aria-live="polite">
                 {pageLabel}
               </span>
             )}
           </div>
-          <div className="flex items-center gap-1">
+          <div
+            className={
+              isFullView
+                ? "flex h-full flex-col-reverse items-center justify-between *:pointer-events-auto"
+                : "flex items-center gap-1"
+            }
+          >
             <a
               href={brochure.href}
               download={brochure.downloadName}
@@ -323,7 +359,7 @@ export function BrochureModal({ onClose }: { onClose: () => void }) {
             >
               <Download className="h-5 w-5" strokeWidth={1.75} />
             </a>
-            {canFullscreen && (
+            {canFullscreen && !isFullView && (
               <button
                 type="button"
                 onClick={toggleFullscreen}
@@ -343,7 +379,7 @@ export function BrochureModal({ onClose }: { onClose: () => void }) {
               type="button"
               onClick={onClose}
               aria-label="Close brochure"
-              className="ml-1 flex h-10 w-10 items-center justify-center text-accent transition-colors hover:text-foreground"
+              className={`flex h-10 w-10 items-center justify-center text-accent transition-colors hover:text-foreground ${isFullView ? "" : "ml-1"}`}
             >
               <X className="h-7 w-7" strokeWidth={1.75} />
             </button>
@@ -351,7 +387,11 @@ export function BrochureModal({ onClose }: { onClose: () => void }) {
         </div>
 
         {/* Stage */}
-        <div className="relative min-h-0 flex-1 overflow-hidden px-4 py-6 md:px-20 md:py-6">
+        <div
+          className={`relative min-h-0 flex-1 overflow-hidden ${
+            isFullView ? "px-14" : isUprightPhone ? "py-6" : "px-4 py-6 md:px-20 md:py-6"
+          }`}
+        >
           <div ref={stageRef} className="flex h-full w-full items-center justify-center">
             {status === "ready" && (
               <div
@@ -375,12 +415,19 @@ export function BrochureModal({ onClose }: { onClose: () => void }) {
             )}
 
             {status === "error" && (
-              <div className="max-w-sm text-center" role="alert">
+              <div className="max-w-sm px-4 text-center" role="alert">
                 <p className="text-xl">The brochure isn&apos;t available right now.</p>
                 <p className="mt-2 text-sm text-muted">Please try again later.</p>
               </div>
             )}
           </div>
+
+          {status === "ready" && isUprightPhone && (
+            <p className="absolute inset-x-0 bottom-4 flex items-center justify-center gap-2 text-sm text-muted">
+              <RotateCwSquare className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+              Rotate your phone for full view
+            </p>
+          )}
 
           {status === "ready" && (
             <>
@@ -389,7 +436,7 @@ export function BrochureModal({ onClose }: { onClose: () => void }) {
                 onClick={flipPrev}
                 disabled={atStart}
                 aria-label="Previous page"
-                className={`absolute left-4 top-1/2 hidden -translate-y-1/2 md:flex ${navButton}`}
+                className={`absolute top-1/2 -translate-y-1/2 ${isFullView ? "left-1.5" : "left-4 hidden md:flex"} ${navButton}`}
               >
                 <ChevronLeft className="h-5 w-5" strokeWidth={1.75} />
               </button>
@@ -398,16 +445,24 @@ export function BrochureModal({ onClose }: { onClose: () => void }) {
                 onClick={flipNext}
                 disabled={atEnd}
                 aria-label="Next page"
-                className={`absolute right-4 top-1/2 hidden -translate-y-1/2 md:flex ${navButton}`}
+                className={`absolute top-1/2 -translate-y-1/2 ${isFullView ? "right-1.5" : "right-4 hidden md:flex"} ${navButton}`}
               >
                 <ChevronRight className="h-5 w-5" strokeWidth={1.75} />
               </button>
+              {isFullView && (
+                <span
+                  className="absolute bottom-4 left-0 w-14 text-center text-xs tabular-nums text-muted"
+                  aria-live="polite"
+                >
+                  {pageLabel}
+                </span>
+              )}
             </>
           )}
         </div>
 
-        {/* Mobile page controls */}
-        {status === "ready" && (
+        {/* Page controls below the book on narrow screens */}
+        {status === "ready" && !isFullView && (
           <div className="flex shrink-0 items-center justify-between border-t border-border px-4 py-3 md:hidden">
             <button type="button" onClick={flipPrev} disabled={atStart} aria-label="Previous page" className={navButton}>
               <ChevronLeft className="h-5 w-5" strokeWidth={1.75} />
