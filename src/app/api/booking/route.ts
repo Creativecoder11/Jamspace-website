@@ -1,4 +1,6 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
+import { normalizeAttribution } from "@/lib/attributionRecord";
+import { notifyBookingInitiated } from "@/lib/bookingConfirmation";
 import { createBookingId, saveBooking, type Booking } from "@/lib/bookings";
 import { createPaymentSession, isSslcommerzConfigured } from "@/lib/sslcommerz";
 import { designSession } from "@/lib/data/packages";
@@ -9,12 +11,18 @@ export const runtime = "nodejs";
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const phoneRegex = /^(\+?8801[3-9]\d{8}|01[3-9]\d{8}|\+?[1-9]\d{7,14})$/;
 
+/** Longest the customer waits on emails / Google Sheets before going to the gateway. */
+const NOTIFY_WAIT_MS = 5_000;
+
 function field(body: Record<string, unknown>, key: string, max: number): string {
   const value = body[key];
   return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
 
-/** Creates a pending design-session booking and returns the SSLCommerz gateway URL. */
+/**
+ * Records a pending design-session booking (MongoDB, local JSON, Google Sheets),
+ * emails the client and the studio, and returns the SSLCommerz gateway URL.
+ */
 export async function POST(request: Request) {
   try {
     const body = (await request.json()) as Record<string, unknown>;
@@ -64,12 +72,14 @@ export async function POST(request: Request) {
       amount: designSession.price,
       currency: "BDT",
       status: "Pending",
-      attribution:
-        body.attribution && typeof body.attribution === "object"
-          ? (body.attribution as Record<string, unknown>)
-          : undefined,
+      paymentStatus: "Payment Not Done",
+      attribution: normalizeAttribution(body.attribution),
     };
     await saveBooking(booking);
+
+    // Never rejects. `after` lets it finish even if we stop waiting for it below.
+    const notified = notifyBookingInitiated(booking);
+    after(notified);
 
     const siteUrl = getSiteUrl(request);
     const callback = (result: string) => `${siteUrl}/api/booking/payment/${result}`;
@@ -86,6 +96,11 @@ export async function POST(request: Request) {
         ipn: callback("ipn"),
       },
     });
+
+    await Promise.race([
+      notified,
+      new Promise((resolve) => setTimeout(resolve, NOTIFY_WAIT_MS)),
+    ]);
 
     return NextResponse.json({ ok: true, bookingId: booking.bookingId, gatewayUrl });
   } catch (error) {

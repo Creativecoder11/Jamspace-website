@@ -28,9 +28,9 @@ function FacebookPixelTracker({ pixelId }: { pixelId?: string }) {
 
 export function FacebookPixel({ pixelId }: { pixelId?: string } = {}) {
   const id = pixelId || FB_PIXEL_ID;
-  if (!id) return null;
 
   useEffect(() => {
+    if (!id) return;
     // Provide a test helper on window for debugging in DevTools Console
     if (typeof window !== "undefined") {
       (window as unknown as { testFBLead?: () => void }).testFBLead = () => {
@@ -46,7 +46,9 @@ export function FacebookPixel({ pixelId }: { pixelId?: string } = {}) {
         );
       };
     }
-  }, []);
+  }, [id]);
+
+  if (!id) return null;
 
   return (
     <>
@@ -110,7 +112,7 @@ export function trackFBEvent(
   if (!win.fbq) {
     const stub = function (...args: unknown[]) {
       if (stub.callMethod) {
-        stub.callMethod.apply(stub, args);
+        stub.callMethod(...args);
       } else {
         stub.queue = stub.queue || [];
         stub.queue.push(args);

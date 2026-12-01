@@ -46,3 +46,12 @@ export async function getBookingsCollection() {
   const dbName = process.env.DB_NAME || "jamspace";
   return client.db(dbName).collection("bookings");
 }
+
+export async function getNewsletterCollection() {
+  if (!clientPromise) {
+    return null;
+  }
+  const client = await clientPromise;
+  const dbName = process.env.DB_NAME || "jamspace";
+  return client.db(dbName).collection("newsletter_subscribers");
+}

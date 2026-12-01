@@ -1,11 +1,17 @@
 import path from "path";
 import fs from "fs";
+import { escapeHtml } from "@/lib/mailer";
+import { describeAttribution, type AttributionRecord } from "@/lib/attributionRecord";
+
+/** Label/value pairs. Values are raw text — the renderers below escape them. */
+export type EmailRows = Array<[label: string, value: string]>;
 
 interface ClientEmailData {
   name: string;
   submissionId: string;
   projectType: string;
   location: string;
+  submittedRows: EmailRows;
 }
 
 interface BrandedEmailContent {
@@ -13,6 +19,8 @@ interface BrandedEmailContent {
   ribbon: string[];
   name: string;
   paragraphs: string[];
+  /** What the client submitted, shown back to them. */
+  submittedRows?: EmailRows;
   calloutText: string;
   whatsappText: string;
 }
@@ -21,7 +29,7 @@ interface BrandedEmailContent {
  * Returns the exact HTML template matching the client's PDF design specification.
  */
 export function getClientConfirmationEmailHtml(data: ClientEmailData): string {
-  const { name, submissionId, projectType, location } = data;
+  const { name, submissionId, projectType, location, submittedRows } = data;
 
   return renderBrandedEmail({
     title: "Jam Space — Enquiry Confirmation",
@@ -31,6 +39,7 @@ export function getClientConfirmationEmailHtml(data: ClientEmailData): string {
       "Thank you for reaching out to Jam Space. We have received your project enquiry and our design team is excited to learn more about your vision.",
       "Our coordinator will contact you during business hours (9:00 AM – 7:00 PM) to understand your requirements and discuss the next steps.",
     ],
+    submittedRows,
     calloutText:
       "If you have any immediate questions or floor plans to share, feel free to reply directly to this email or reach us on WhatsApp:",
     whatsappText: `Hello Jam Space, referencing my enquiry ${submissionId}`,
@@ -42,11 +51,12 @@ interface BookingEmailData {
   bookingId: string;
   amountLabel: string;
   duration: string;
+  submittedRows: EmailRows;
 }
 
 /** Client confirmation for a paid design session (invoice PDF is attached separately). */
 export function getBookingConfirmationEmailHtml(data: BookingEmailData): string {
-  const { name, bookingId, amountLabel, duration } = data;
+  const { name, bookingId, amountLabel, duration, submittedRows } = data;
 
   return renderBrandedEmail({
     title: "Jam Space — Design Session Confirmed",
@@ -56,15 +66,131 @@ export function getBookingConfirmationEmailHtml(data: BookingEmailData): string 
       "Thank you for booking a design session with Jam Space. Your payment has been received and your session is confirmed.",
       "A member of our design team will contact you within one business day (9:00 AM – 7:00 PM) to schedule your session at a time that suits you. Your invoice is attached to this email for your records.",
     ],
+    submittedRows,
     calloutText:
       "To help us prepare, feel free to reply with floor plans, photos of your space or inspiration images — or reach us on WhatsApp:",
     whatsappText: `Hello Jam Space, referencing my design session booking ${bookingId}`,
   });
 }
 
+/** Client acknowledgement sent when a session is requested, before payment. */
+export function getBookingRequestEmailHtml(data: BookingEmailData): string {
+  const { name, bookingId, amountLabel, duration, submittedRows } = data;
+
+  return renderBrandedEmail({
+    title: "Jam Space — Session Booking Request Received",
+    ribbon: [`Booking Ref: ${bookingId}`, "Payment Not Done", `Session: ${duration}`],
+    name,
+    paragraphs: [
+      "Thank you for requesting a design session with Jam Space. We have received your details.",
+      `Your booking will be finalized once your payment of ${amountLabel} is completed. If you have already paid, you will receive a separate confirmation email with your invoice and don't need to do anything else.`,
+    ],
+    submittedRows,
+    calloutText:
+      "If you had any trouble completing the payment, reply directly to this email or reach us on WhatsApp:",
+    whatsappText: `Hello Jam Space, I need help with the payment for my design session booking ${bookingId}`,
+  });
+}
+
+interface NewsletterEmailData {
+  subscriberId: string;
+  submittedRows: EmailRows;
+}
+
+/** Subscriber confirmation for the footer newsletter form. */
+export function getNewsletterConfirmationEmailHtml(data: NewsletterEmailData): string {
+  const { subscriberId, submittedRows } = data;
+
+  return renderBrandedEmail({
+    title: "Jam Space — Newsletter Subscription",
+    ribbon: [`Ref ID: ${subscriberId}`, "Newsletter Subscription"],
+    name: "there",
+    paragraphs: [
+      "Thank you for subscribing to Jam Space. You will now receive design trends, expert insights and exclusive updates from our studio.",
+      "If you didn't subscribe, or no longer want these emails, reply to this email and we will remove your address.",
+    ],
+    submittedRows,
+    calloutText: "Have a space in mind already? Reply directly to this email or reach us on WhatsApp:",
+    whatsappText: "Hello Jam Space, I would like to discuss a project.",
+  });
+}
+
+interface AdminEmailData {
+  heading: string;
+  reference: string;
+  rows: EmailRows;
+  attribution?: Partial<AttributionRecord>;
+  /** Trusted HTML placed under the details, e.g. a WhatsApp button. */
+  footerHtml?: string;
+}
+
+/** Studio notification listing everything a visitor submitted. */
+export function getAdminNotificationEmailHtml(data: AdminEmailData): string {
+  const { heading, reference, rows, attribution, footerHtml = "" } = data;
+  return `
+    <div style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #1a1a1a; border: 1px solid #e5e5e5; border-radius: 8px; overflow: hidden;">
+      <div style="background-color: #111111; color: #ffffff; padding: 24px; text-align: left;">
+        <h1 style="margin: 0; font-size: 20px; font-weight: 500; letter-spacing: 0.5px;">${escapeHtml(heading)}</h1>
+        <p style="margin: 6px 0 0; font-size: 13px; color: #E92A7B; font-weight: 600;">Reference: ${escapeHtml(reference)}</p>
+      </div>
+      <div style="padding: 24px; background-color: #fafafa;">
+        <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+          ${rows
+            .map(
+              ([label, value]) =>
+                `<tr><td style="padding: 8px 0; color: #666; width: 170px; vertical-align: top;">${escapeHtml(label)}:</td><td style="padding: 8px 0; font-weight: 600; white-space: pre-wrap;">${linkedValue(label, value)}</td></tr>`,
+            )
+            .join("")}
+        </table>
+        <div style="margin-top: 20px; padding: 12px; background: #ffffff; border: 1px solid #e0e0e0; border-radius: 6px; font-size: 12px; color: #555;">
+          <strong style="color: #111;">Attribution &amp; Source:</strong><br/>
+          ${describeAttribution(attribution)
+            .map(([label, value]) => `${escapeHtml(label)}: ${escapeHtml(value)}`)
+            .join("<br/>")}
+        </div>
+        ${footerHtml}
+      </div>
+    </div>
+  `;
+}
+
+/** Escaped value, with phone numbers and email addresses made tappable. */
+function linkedValue(label: string, value: string): string {
+  const text = escapeHtml(value || "-");
+  const link = (href: string) =>
+    `<a href="${escapeHtml(href)}" style="color: #E92A7B; text-decoration: none;">${text}</a>`;
+  if (value && label === "Phone") return link(`tel:${value.replace(/[\s\-()]/g, "")}`);
+  if (value && label === "Email") return link(`mailto:${value}`);
+  return text;
+}
+
+/** The "Your Details" block in client emails. */
+function renderSubmittedRows(rows: EmailRows): string {
+  const font =
+    "font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 13.5px; line-height: 1.5;";
+  return `
+          <!-- Submitted Details -->
+          <tr>
+            <td style="padding: 0 36px 28px 36px; background-color: #ffffff;">
+              <p style="margin: 0 0 8px; font-weight: 700; color: #191919; ${font}">Your Details</p>
+              <table width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top: 1px solid #e7e5dc;">
+                ${rows
+                  .map(
+                    ([label, value]) => `<tr>
+                  <td valign="top" width="38%" style="padding: 8px 12px 8px 0; border-bottom: 1px solid #e7e5dc; color: #666666; ${font}">${escapeHtml(label)}</td>
+                  <td valign="top" style="padding: 8px 0; border-bottom: 1px solid #e7e5dc; color: #191919; white-space: pre-wrap; word-break: break-word; ${font}">${escapeHtml(value || "-")}</td>
+                </tr>`,
+                  )
+                  .join("\n                ")}
+              </table>
+            </td>
+          </tr>
+`;
+}
+
 /** Shared branded layout behind every client-facing email. */
 function renderBrandedEmail(content: BrandedEmailContent): string {
-  const { title, ribbon, name, paragraphs, calloutText, whatsappText } = content;
+  const { title, ribbon, name, paragraphs, submittedRows, calloutText, whatsappText } = content;
   const separator = `
                 <span style="margin: 0 8px; color: #E92A7B; opacity: 0.6;">|</span>
                 `;
@@ -153,6 +279,7 @@ function renderBrandedEmail(content: BrandedEmailContent): string {
             </td>
           </tr>
 
+${submittedRows?.length ? renderSubmittedRows(submittedRows) : ""}
           <!-- Callout Box (Beige background with Magenta left border) -->
           <tr>
             <td style="padding: 0 36px 32px 36px; background-color: #ffffff;">

@@ -1,10 +1,15 @@
-import { getBooking, markBookingPaid, type Booking } from "@/lib/bookings";
+import { after } from "next/server";
+import { getBooking, markBookingPaid, markBookingUnpaid, type Booking } from "@/lib/bookings";
 import { generateInvoicePdf, type InvoiceData } from "@/lib/invoice";
 import {
+  getAdminNotificationEmailHtml,
   getBookingConfirmationEmailHtml,
+  getBookingRequestEmailHtml,
   getClientConfirmationAttachments,
+  type EmailRows,
 } from "@/lib/emailTemplates";
-import { escapeHtml, getMailAddresses, getMailTransporter } from "@/lib/mailer";
+import { syncBookingToSheet } from "@/lib/googleSheets";
+import { escapeHtml, getMailAddresses, sendEmails } from "@/lib/mailer";
 import type { SslcommerzTransaction } from "@/lib/sslcommerz";
 import { designSession } from "@/lib/data/packages";
 
@@ -24,12 +29,15 @@ export function bookingFromTransaction(
     amount: designSession.price,
     currency: "BDT",
     status: "Paid",
+    paymentStatus: "Payment Done",
     paidAt: stored?.paidAt ?? new Date().toISOString(),
     payment: {
       valId: tx.val_id,
       bankTranId: tx.bank_tran_id ?? "",
       cardType: tx.card_type ?? "",
       tranDate: tx.tran_date ?? "",
+      amount: parseFloat(tx.currency_amount || tx.amount),
+      currency: tx.currency_type || tx.currency,
     },
     attribution: stored?.attribution,
   };
@@ -49,86 +57,179 @@ export function invoiceDataFromBooking(booking: Booking): InvoiceData {
   };
 }
 
+/** The fields the client filled in on the Book a Session form. */
+function submittedRows(booking: Booking): EmailRows {
+  return [
+    ["Booking Ref", booking.bookingId],
+    ["Name", booking.name],
+    ["Phone", booking.phone],
+    ["Email", booking.email],
+    ["Project Location", booking.location],
+    ["About the Project", booking.notes],
+  ];
+}
+
+// Every new booking attempt emails the address typed into a public form, so cap
+// how often one address can be emailed (the booking itself is never blocked).
+const REQUEST_EMAIL_LIMIT = 3;
+const REQUEST_EMAIL_WINDOW_MS = 10 * 60_000;
+const recentRequestEmails = new Map<string, number[]>();
+
+function canEmailRequester(email: string): boolean {
+  const cutoff = Date.now() - REQUEST_EMAIL_WINDOW_MS;
+  for (const [key, times] of recentRequestEmails) {
+    const recent = times.filter((t) => t > cutoff);
+    if (recent.length) recentRequestEmails.set(key, recent);
+    else recentRequestEmails.delete(key);
+  }
+  const key = email.toLowerCase();
+  const times = recentRequestEmails.get(key) ?? [];
+  if (times.length >= REQUEST_EMAIL_LIMIT) return false;
+  recentRequestEmails.set(key, [...times, Date.now()]);
+  return true;
+}
+
 /**
- * Records a validated payment and, the first time only, emails the client
- * (with the invoice PDF) and the studio.
+ * Announces a new, not yet paid booking: Google Sheets row plus admin and
+ * client emails. Never rejects, so it can't block the payment redirect.
+ */
+export async function notifyBookingInitiated(booking: Booking): Promise<void> {
+  const sendEmailsForRequest = async () => {
+    const emailClient = canEmailRequester(booking.email);
+    if (!emailClient) {
+      console.warn(`[Booking] Too many requests from one address — client email skipped for ${booking.bookingId}`);
+    }
+    await sendEmails(booking.bookingId, {
+      Admin: {
+        to: getMailAddresses().adminEmail,
+        replyTo: booking.email,
+        subject: `[Jam Space Booking] New Session Booking Initiated — Payment Pending / Not Done Yet | ${booking.name} | ${booking.bookingId}`,
+        html: getAdminNotificationEmailHtml({
+          heading: "New Session Booking Initiated — Payment Pending / Not Done Yet",
+          reference: booking.bookingId,
+          rows: [
+            ...submittedRows(booking),
+            ["Amount", `${booking.currency} ${booking.amount}`],
+            ["Payment Status", booking.paymentStatus],
+            ["Submitted At", booking.createdAt],
+          ],
+          attribution: booking.attribution,
+        }),
+      },
+      ...(emailClient && {
+        Client: {
+          to: booking.email,
+          subject: `We've Received Your Session Booking Request — Jam Space (${booking.bookingId})`,
+          html: getBookingRequestEmailHtml({
+            name: escapeHtml(booking.name),
+            bookingId: booking.bookingId,
+            amountLabel: designSession.priceLabel,
+            duration: designSession.duration,
+            submittedRows: [
+              ...submittedRows(booking),
+              ["Session Fee", designSession.priceLabel],
+              ["Payment Status", booking.paymentStatus],
+            ],
+          }),
+          attachments: getClientConfirmationAttachments(),
+        },
+      }),
+    });
+  };
+
+  const results = await Promise.allSettled([
+    syncBookingToSheet(booking, "create_booking"),
+    sendEmailsForRequest(),
+  ]);
+  for (const result of results) {
+    if (result.status === "rejected") {
+      console.error(`[Booking] Notification failed for ${booking.bookingId}:`, result.reason);
+    }
+  }
+}
+
+/** Records a failed/cancelled attempt (sheet after the response), without ever downgrading a paid booking. */
+export async function recordUnpaidBooking(
+  bookingId: string,
+  status: "Failed" | "Cancelled",
+): Promise<void> {
+  const booking = await markBookingUnpaid(bookingId, status);
+  if (booking) after(() => syncBookingToSheet(booking, "update_payment"));
+}
+
+/**
+ * Records a validated payment, then — after the response, so the customer is
+ * redirected right away — updates the sheet and, the first time only, emails
+ * the client (with the invoice PDF) and the studio.
  */
 export async function confirmPaidBooking(tx: SslcommerzTransaction): Promise<void> {
   const stored = await getBooking(tx.tran_id);
   const booking = bookingFromTransaction(tx, stored);
   const firstConfirmation = await markBookingPaid(booking);
-  if (!firstConfirmation) return;
 
-  const transporter = getMailTransporter();
-  if (!transporter) {
-    console.log(`[Booking] SMTP not configured — skipped emails for ${booking.bookingId}`);
-    return;
-  }
+  // Repeated on the second callback too: it updates the same row, and
+  // retries the sheet if the first callback couldn't reach it.
+  after(() => syncBookingToSheet(booking, "update_payment"));
+  if (firstConfirmation) after(() => sendPaidEmails(booking));
+}
 
-  const { adminEmail, fromAddress } = getMailAddresses();
-  const invoice = Buffer.from(await generateInvoicePdf(invoiceDataFromBooking(booking)));
-  const invoiceAttachment = {
-    filename: `JamSpace-Invoice-${booking.bookingId}.pdf`,
-    content: invoice,
-    contentType: "application/pdf",
-  };
-
-  const rows: Array<[string, string]> = [
-    ["Booking Ref", booking.bookingId],
-    ["Client Name", booking.name],
-    ["Phone", booking.phone],
-    ["Email", booking.email],
-    ["Project Location", booking.location],
-    ["Amount Paid", designSession.priceLabel],
-    ["Payment Method", booking.payment?.cardType || "-"],
-    ["Bank Transaction ID", booking.payment?.bankTranId || "-"],
-  ];
-  if (booking.notes) rows.push(["About the Project", booking.notes]);
-
-  const adminHtml = `
-    <div style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #1a1a1a; border: 1px solid #e5e5e5; border-radius: 8px; overflow: hidden;">
-      <div style="background-color: #111111; color: #ffffff; padding: 24px;">
-        <h1 style="margin: 0; font-size: 20px; font-weight: 500;">Jam Space — Design Session Booked &amp; Paid</h1>
-        <p style="margin: 6px 0 0; font-size: 13px; color: #E92A7B; font-weight: 600;">Reference: ${escapeHtml(booking.bookingId)}</p>
-      </div>
-      <div style="padding: 24px; background-color: #fafafa;">
-        <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
-          ${rows
-            .map(
-              ([label, value]) =>
-                `<tr><td style="padding: 8px 0; color: #666; width: 170px; vertical-align: top;">${label}:</td><td style="padding: 8px 0; font-weight: 600; white-space: pre-wrap;">${escapeHtml(value)}</td></tr>`,
-            )
-            .join("")}
-        </table>
-        <p style="margin-top: 20px; font-size: 13px; color: #555;">Please contact the client to schedule the 60-minute session.</p>
-      </div>
-    </div>`;
-
+async function sendPaidEmails(booking: Booking): Promise<void> {
+  let invoiceAttachments: Array<{ filename: string; content: Buffer; contentType: string }> = [];
   try {
-    await Promise.all([
-      transporter.sendMail({
-        from: fromAddress,
-        to: adminEmail,
-        subject: `[Jam Space Booking] Design Session Paid | ${booking.name} | ${booking.bookingId}`,
-        html: adminHtml,
-        attachments: [invoiceAttachment],
-      }),
-      booking.email &&
-        transporter.sendMail({
-          from: fromAddress,
-          to: booking.email,
-          subject: `Your Design Session Is Confirmed — Jam Space (${booking.bookingId})`,
-          html: getBookingConfirmationEmailHtml({
-            name: escapeHtml(booking.name),
-            bookingId: booking.bookingId,
-            amountLabel: designSession.priceLabel,
-            duration: designSession.duration,
-          }),
-          // Brand logo + gallery images referenced by cid: in the template.
-          attachments: [...getClientConfirmationAttachments(), invoiceAttachment],
-        }),
-    ]);
+    invoiceAttachments = [
+      {
+        filename: `JamSpace-Invoice-${booking.bookingId}.pdf`,
+        content: Buffer.from(await generateInvoicePdf(invoiceDataFromBooking(booking))),
+        contentType: "application/pdf",
+      },
+    ];
   } catch (err) {
-    console.error(`[Booking] Email sending failed for ${booking.bookingId}:`, err);
+    console.error(`[Booking] Invoice PDF failed for ${booking.bookingId} — sending without it:`, err);
   }
+
+  const payment = booking.payment;
+  await sendEmails(booking.bookingId, {
+    Admin: {
+      to: getMailAddresses().adminEmail,
+      replyTo: booking.email || undefined,
+      subject: `[Jam Space Booking] Design Session Paid | ${booking.name} | ${booking.bookingId}`,
+      html: getAdminNotificationEmailHtml({
+        heading: "Jam Space — Design Session Booked & Paid",
+        reference: booking.bookingId,
+        rows: [
+          ...submittedRows(booking),
+          ["Payment Status", booking.paymentStatus],
+          ["Amount Paid", designSession.priceLabel],
+          ["Payment Method", payment?.cardType ?? ""],
+          ["Bank Transaction ID", payment?.bankTranId ?? ""],
+          ["Validation ID", payment?.valId ?? ""],
+          ["Transaction Date", payment?.tranDate ?? ""],
+          ["Paid At", booking.paidAt ?? ""],
+        ],
+        attribution: booking.attribution,
+        footerHtml: `<p style="margin-top: 20px; font-size: 13px; color: #555;">Please contact the client to schedule the 60-minute session.</p>`,
+      }),
+      attachments: invoiceAttachments,
+    },
+    ...(booking.email && {
+      Client: {
+        to: booking.email,
+        subject: `Your Design Session Is Confirmed — Jam Space (${booking.bookingId})`,
+        html: getBookingConfirmationEmailHtml({
+          name: escapeHtml(booking.name),
+          bookingId: booking.bookingId,
+          amountLabel: designSession.priceLabel,
+          duration: designSession.duration,
+          submittedRows: [
+            ...submittedRows(booking),
+            ["Amount Paid", designSession.priceLabel],
+            ["Payment Method", payment?.cardType ?? ""],
+            ["Bank Transaction ID", payment?.bankTranId ?? ""],
+          ],
+        }),
+        // Brand logo + gallery images referenced by cid: in the template.
+        attachments: [...getClientConfirmationAttachments(), ...invoiceAttachments],
+      },
+    }),
+  });
 }

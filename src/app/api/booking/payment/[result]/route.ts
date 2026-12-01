@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { getBooking, isValidBookingId, updateBooking } from "@/lib/bookings";
-import { confirmPaidBooking } from "@/lib/bookingConfirmation";
+import { isValidBookingId } from "@/lib/bookings";
+import { confirmPaidBooking, recordUnpaidBooking } from "@/lib/bookingConfirmation";
 import { isPaid, matchesAmount, validatePayment } from "@/lib/sslcommerz";
 import { designSession } from "@/lib/data/packages";
 import { getSiteUrl } from "@/lib/siteUrl";
@@ -34,14 +34,6 @@ async function verifyAndConfirm(tranId: string, valId: string): Promise<boolean>
   return true;
 }
 
-/** Records a failed/cancelled attempt without ever downgrading a paid booking. */
-async function markUnpaid(tranId: string, status: "Failed" | "Cancelled") {
-  const booking = await getBooking(tranId);
-  if (booking && booking.status !== "Paid") {
-    await updateBooking(tranId, { status });
-  }
-}
-
 /**
  * SSLCommerz posts the customer's browser back here after payment
  * (success_url / fail_url / cancel_url) and calls the IPN server-to-server.
@@ -73,21 +65,24 @@ export async function POST(
       case "success": {
         const paid = await verifyAndConfirm(tranId, form.val_id ?? "");
         if (paid) return redirectTo(`/booking-session/thank-you?ref=${tranId}`);
-        await markUnpaid(tranId, "Failed");
+        await recordUnpaidBooking(tranId, "Failed");
         return cancelledPage("failed");
       }
       case "ipn": {
         const paid = await verifyAndConfirm(tranId, form.val_id ?? "");
-        if (!paid && (form.status === "FAILED" || form.status === "CANCELLED")) {
-          await markUnpaid(tranId, form.status === "FAILED" ? "Failed" : "Cancelled");
+        if (!paid && form.status === "CANCELLED") {
+          await recordUnpaidBooking(tranId, "Cancelled");
+        } else if (!paid && (form.status === "FAILED" || form.status === "EXPIRED" || form.val_id)) {
+          // Failed / timed-out attempt, or a val_id that did not pass validation.
+          await recordUnpaidBooking(tranId, "Failed");
         }
         return NextResponse.json({ ok: true });
       }
       case "fail":
-        await markUnpaid(tranId, "Failed");
+        await recordUnpaidBooking(tranId, "Failed");
         return cancelledPage("failed");
       case "cancel":
-        await markUnpaid(tranId, "Cancelled");
+        await recordUnpaidBooking(tranId, "Cancelled");
         return cancelledPage("cancelled");
       default:
         return NextResponse.json({ ok: false }, { status: 404 });

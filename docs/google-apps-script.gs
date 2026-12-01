@@ -1,0 +1,302 @@
+/**
+ * Jam Space — Google Sheets webhook for every website form.
+ *
+ * WHAT IT DOES
+ *   payload has bookingId    → "Session Bookings" tab (one row per booking, updated in place)
+ *   payload has subscriberId → "Newsletter Subscribers" tab
+ *   payload has submissionId → Contact / Leads tab (same 13 columns as before)
+ *   anything else            → rejected, nothing is written
+ *   The two new tabs and their headers are created on first use.
+ *
+ * INSTALL — do this BEFORE deploying the website. The previous script doesn't know
+ * about bookings and would add a near-blank row to the Leads tab for each one.
+ *   1. Open the leads spreadsheet → Extensions → Apps Script.
+ *   2. Replace the existing code with this file and save.
+ *   3. Deploy → Manage deployments → Edit (pencil) → Version: "New version" → Deploy.
+ *      Editing the existing deployment keeps the same URL, so .env doesn't change.
+ *      Execute as: Me. Who has access: Anyone.
+ *
+ * .env
+ *   GOOGLE_SHEET_WEBHOOK_URL          the web app URL ending in /exec
+ *   GOOGLE_SHEET_BOOKING_WEBHOOK_URL  optional — only to keep bookings in a different
+ *                                     spreadsheet (install this script there too)
+ *
+ * EDITING THE SHEET
+ *   Bookings columns are found by header name: you can reorder them or add your own,
+ *   but don't rename the headers below. Anyone with the webhook URL can add rows, so
+ *   treat it like a password.
+ */
+
+var BOOKINGS_SHEET = "Session Bookings";
+var NEWSLETTER_SHEET = "Newsletter Subscribers";
+// Leave "" to keep using the first tab, or set a tab name, e.g. "Lead Register".
+var LEADS_SHEET = "";
+
+var TIMEZONE = "Asia/Dhaka";
+var PAID = "Payment Done";
+var NOT_PAID = "Payment Not Done";
+
+var BOOKING_HEADERS = [
+  "Booking ID", "Created At", "Name", "Phone", "Email", "Project Location", "Notes",
+  "Amount", "Currency", "Booking Status", "Payment Status",
+  "Paid At", "Paid Amount", "Paid Currency", "Payment Method",
+  "Bank Transaction ID", "Validation ID", "Transaction Date",
+  "Failed At", "Cancelled At",
+  "UTM Source", "UTM Medium", "UTM Campaign", "UTM Content", "UTM Term",
+  "Landing Page", "Referrer", "First Seen", "Last Updated"
+];
+
+var NEWSLETTER_HEADERS = [
+  "Subscriber ID", "Created At", "Email", "Status",
+  "UTM Source", "UTM Medium", "UTM Campaign", "UTM Content", "UTM Term",
+  "Landing Page", "Referrer", "First Seen"
+];
+
+function doPost(e) {
+  // One request at a time, so two callbacks for a booking can't both add a row.
+  var lock = LockService.getScriptLock();
+  var locked = false;
+  try {
+    var data = JSON.parse(e.postData.contents);
+    lock.waitLock(8000); // the website gives up after 10 seconds
+    locked = true;
+
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var outcome;
+    if (data.bookingId) {
+      outcome = saveBooking_(ss, data);
+    } else if (data.subscriberId) {
+      outcome = saveSubscriber_(ss, data);
+    } else if (data.submissionId) {
+      outcome = saveLead_(ss, data);
+    } else {
+      throw new Error("Payload has no submissionId, bookingId or subscriberId");
+    }
+
+    SpreadsheetApp.flush(); // write everything before the next request gets the lock
+    return json_({ result: "success", action: outcome });
+  } catch (error) {
+    return json_({ result: "error", error: String(error) });
+  } finally {
+    if (locked) lock.releaseLock();
+  }
+}
+
+/* ------------------------------ Contact / Leads ------------------------------ */
+
+function saveLead_(ss, data) {
+  var attribution = data.attribution || {};
+  leadsSheet_(ss).appendRow([
+    text_(data.submissionId),
+    Utilities.formatDate(new Date(), TIMEZONE, "yyyy-MM-dd HH:mm:ss"),
+    text_(data.name),
+    text_(data.phone),
+    text_(data.email),
+    text_(data.projectType),
+    text_(data.location),
+    text_(data.budget),
+    text_(data.expectedStart),
+    text_(attribution.utm_source || "unattributed / unknown"),
+    text_(attribution.utm_campaign || "unattributed / unknown"),
+    text_(data.notes),
+    "New"
+  ]);
+  return "inserted";
+}
+
+/** The configured tab, or the first one that isn't a tab this script created. */
+function leadsSheet_(ss) {
+  if (LEADS_SHEET) {
+    var named = ss.getSheetByName(LEADS_SHEET);
+    if (!named) throw new Error('Tab "' + LEADS_SHEET + '" not found');
+    return named;
+  }
+  var sheets = ss.getSheets();
+  for (var i = 0; i < sheets.length; i++) {
+    var name = sheets[i].getName();
+    if (name !== BOOKINGS_SHEET && name !== NEWSLETTER_SHEET) return sheets[i];
+  }
+  return ss.insertSheet("Lead Register");
+}
+
+/* ------------------------------ Book a Session ------------------------------- */
+
+function saveBooking_(ss, data) {
+  var sheet = getOrCreateSheet_(ss, BOOKINGS_SHEET, BOOKING_HEADERS);
+  var columns = columnMap_(sheet, BOOKING_HEADERS);
+  var row = findRow_(sheet, columns["Booking ID"], data.bookingId);
+
+  if (!row) {
+    var values = bookingFormValues_(data);
+    merge_(values, bookingPaymentValues_(data));
+    appendValues_(sheet, columns, values);
+    return "inserted";
+  }
+
+  // Already on the sheet: only payment columns change, so edits made by the team
+  // to names, notes etc. stay. A paid booking is never set back to not paid.
+  var currentStatus = String(sheet.getRange(row, columns["Payment Status"]).getValue());
+  if (data.action !== "update_payment" || (currentStatus === PAID && data.paymentStatus !== PAID)) {
+    return "unchanged";
+  }
+  updateValues_(sheet, columns, row, bookingPaymentValues_(data));
+  return "updated";
+}
+
+function bookingFormValues_(data) {
+  var values = {
+    "Booking ID": text_(data.bookingId),
+    "Created At": date_(data.createdAt),
+    "Name": text_(data.name),
+    "Phone": text_(data.phone),
+    "Email": text_(data.email),
+    "Project Location": text_(data.location),
+    "Notes": text_(data.notes),
+    "Amount": number_(data.amount),
+    "Currency": text_(data.currency)
+  };
+  merge_(values, attributionValues_(data.attribution));
+  return values;
+}
+
+function bookingPaymentValues_(data) {
+  var payment = data.payment || {};
+  var paid = data.paymentStatus === PAID;
+  var values = {
+    "Booking Status": text_(data.status),
+    "Payment Status": paid ? PAID : NOT_PAID,
+    "Last Updated": date_(new Date().toISOString())
+  };
+  if (paid) {
+    values["Paid At"] = date_(data.paidAt);
+    values["Paid Amount"] = number_(payment.amount || data.amount);
+    values["Paid Currency"] = text_(payment.currency || data.currency);
+    values["Payment Method"] = text_(payment.cardType);
+    values["Bank Transaction ID"] = text_(payment.bankTranId);
+    values["Validation ID"] = text_(payment.valId);
+    values["Transaction Date"] = text_(payment.tranDate);
+  }
+  if (data.failedAt) values["Failed At"] = date_(data.failedAt);
+  if (data.cancelledAt) values["Cancelled At"] = date_(data.cancelledAt);
+  return values;
+}
+
+/* --------------------------------- Newsletter -------------------------------- */
+
+function saveSubscriber_(ss, data) {
+  var sheet = getOrCreateSheet_(ss, NEWSLETTER_SHEET, NEWSLETTER_HEADERS);
+  var columns = columnMap_(sheet, NEWSLETTER_HEADERS);
+  if (findRow_(sheet, columns["Email"], data.email)) return "unchanged";
+
+  var values = {
+    "Subscriber ID": text_(data.subscriberId),
+    "Created At": date_(data.createdAt),
+    "Email": text_(data.email),
+    "Status": text_(data.status)
+  };
+  merge_(values, attributionValues_(data.attribution));
+  appendValues_(sheet, columns, values);
+  return "inserted";
+}
+
+/* ----------------------------------- Helpers --------------------------------- */
+
+function attributionValues_(attribution) {
+  var a = attribution || {};
+  return {
+    "UTM Source": text_(a.utm_source),
+    "UTM Medium": text_(a.utm_medium),
+    "UTM Campaign": text_(a.utm_campaign),
+    "UTM Content": text_(a.utm_content),
+    "UTM Term": text_(a.utm_term),
+    "Landing Page": text_(a.landing_page),
+    "Referrer": text_(a.referrer),
+    "First Seen": date_(a.first_seen)
+  };
+}
+
+function getOrCreateSheet_(ss, name, headers) {
+  var sheet = ss.getSheetByName(name);
+  if (!sheet) sheet = ss.insertSheet(name, ss.getSheets().length); // last, so leads stay first
+  if (sheet.getLastRow() === 0) {
+    sheet.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight("bold");
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+/** Header name → column number. Headers that are missing are added at the end. */
+function columnMap_(sheet, headers) {
+  var existing = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  var map = {};
+  for (var i = 0; i < existing.length; i++) {
+    var header = String(existing[i]).trim();
+    if (header && !map[header]) map[header] = i + 1;
+  }
+  var last = existing.length;
+  headers.forEach(function (header) {
+    if (map[header]) return;
+    last++;
+    sheet.getRange(1, last).setValue(header).setFontWeight("bold");
+    map[header] = last;
+  });
+  return map;
+}
+
+/** Row number holding `value` in the column, or 0. */
+function findRow_(sheet, column, value) {
+  var lastRow = sheet.getLastRow();
+  if (lastRow < 2) return 0;
+  var values = sheet.getRange(2, column, lastRow - 1, 1).getValues();
+  for (var i = 0; i < values.length; i++) {
+    if (String(values[i][0]).trim() === String(value)) return i + 2;
+  }
+  return 0;
+}
+
+function appendValues_(sheet, columns, values) {
+  var row = [];
+  for (var i = 0; i < sheet.getLastColumn(); i++) row.push("");
+  Object.keys(values).forEach(function (header) {
+    row[columns[header] - 1] = values[header];
+  });
+  sheet.appendRow(row);
+}
+
+function updateValues_(sheet, columns, row, values) {
+  Object.keys(values).forEach(function (header) {
+    sheet.getRange(row, columns[header]).setValue(values[header]);
+  });
+}
+
+function merge_(target, source) {
+  Object.keys(source).forEach(function (key) {
+    target[key] = source[key];
+  });
+}
+
+/**
+ * Forces plain text with a leading apostrophe (not shown in the cell). Stops
+ * visitors from injecting formulas, and keeps the 0 / + of phone numbers.
+ */
+function text_(value) {
+  if (value === undefined || value === null || value === "") return "";
+  return "'" + String(value);
+}
+
+function number_(value) {
+  var number = Number(value);
+  return isNaN(number) ? "" : number;
+}
+
+/** ISO timestamp → Dhaka time, or "" when it isn't a date. */
+function date_(value) {
+  if (!value) return "";
+  var date = new Date(value);
+  return isNaN(date.getTime()) ? "" : Utilities.formatDate(date, TIMEZONE, "yyyy-MM-dd HH:mm:ss");
+}
+
+function json_(body) {
+  return ContentService.createTextOutput(JSON.stringify(body))
+    .setMimeType(ContentService.MimeType.JSON);
+}

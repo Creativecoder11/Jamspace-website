@@ -101,7 +101,6 @@ function PhoneGlyph() {
     </svg>
   );
 }
-
 function WhatsAppGlyph() {
   return (
     <svg
