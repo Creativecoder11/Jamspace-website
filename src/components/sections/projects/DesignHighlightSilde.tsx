@@ -63,7 +63,7 @@ function revealText(tl: gsap.core.Timeline, slide: HTMLElement, at: number, reve
     if (top) tl.fromTo(top, { y: -15, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.4, ease: "power3.out" }, at + 0.4);
 }
 
-export default function DesignHighlightSilde({ slides, label = "Our Services Ideal For-" }: { slides: SlideItem[]; label?: string }) {
+export default function DesignHighlightSilde({ slides, label = "Design Highlights." }: { slides: SlideItem[]; label?: string }) {
     const containerRef = useRef<HTMLElement>(null);
     const pinRef = useRef<HTMLDivElement>(null);
     const hintRef = useRef<HTMLDivElement>(null);

@@ -74,7 +74,7 @@ export function ServicesSection() {
                   href="/contact"
                   onClick={() => trackConsultationCTAClick("services_overview_hero")}
                 >
-                  Start a Project
+                  Discuss Your Project
                 </Button>
               </MagneticButton>
             </div>
