@@ -469,7 +469,7 @@ export const serviceDetails = {
       titleLines: ["Consultancy &", "Visualisation."],
       intro:
         "Get professional advice on a design decision, compare layouts or see how a proposal could look before committing.",
-      cta: { label: "Book a Jam Session.", href: enquiryHref("consultancy-visualisation") },
+      cta: { label: "Discuss Your Project", href: enquiryHref("consultancy-visualisation") },
       // Consultation, then commercial / residential / commercial renders.
       stripImages: [
         "/images/services/consultancy/carousel/Mask group.webp",

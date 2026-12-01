@@ -381,10 +381,10 @@ export const projects: Project[] = [
     challengesMainImage: "/images/projects/pti/challenges1.webp",
     challengesBottomImage: "/images/projects/pti/challenges2.webp",
     challengesRows: [
-      { challenge: "Integrating commercial & residential areas", solution: "Clear zoning and circulation create a seamless separation." },
-      { challenge: "Bringing sufficient daylight indoors", solution: "Strategic openings and glazed areas enhance illumination." },
-      { challenge: "Making the building visually distinctive", solution: "Layered façades create a memorable character." },
-      { challenge: "Greenery within a dense urban setting", solution: "Landscaped balconies soften the architecture." },
+      { challenge: "Accommodating two uses", solution: "Separate commercial and residential circulation clearly." },
+      { challenge: "Defining the street frontage", solution: "Create distinct commercial floors through tall glazed bays." },
+      { challenge: "Articulating the residential elevation", solution: "Repeat balconies and recessed openings for facade rhythm." },
+      { challenge: "Integrating outdoor space", solution: "Integrate balcony planting and roof frames for terraces." },
     ],
 
     highlightSlides: [
@@ -395,8 +395,6 @@ export const projects: Project[] = [
     ]
   },
 
-  // TODO: placeholder images and video path — replace with Blue Horizon media,
-  // then add `hero: true` if it should appear in the homepage hero.
   {
     index: "08",
     slug: "blue-horizon",
@@ -451,5 +449,5 @@ export const projects: Project[] = [
       { index: "03", audience: "Warm, Harmonious Materials", image: "/images/projects/blue-horizon/slider3.webp" },
       { index: "04", audience: "Timeless Two-Level Cohesion", image: "/images/projects/blue-horizon/slider4.webp" },
     ],
-  }
+  },
 ];
