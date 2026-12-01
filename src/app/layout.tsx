@@ -83,7 +83,7 @@ export default function RootLayout({
         {/* Google Tag Manager (Server-Side) */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src="https://data.jamroll.space/3m0aaxjfixcm.js?"+i;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','9lp=BAdFLjInVTEgKSpaPlIqRxteSkdXTBwPUAkZBBQFFA1DEAgIBQ8%3D');`,
+            __html: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src="https://data.jamroll.space/8sow6wxzisoaf.js?"+i;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','5abyim=DwVSND03VScrKz1AMUIqURBcXV1YXBwZWwsOHhsVFBtIEh8SCh8%3D');`,
           }}
         />
         {/* End Google Tag Manager */}

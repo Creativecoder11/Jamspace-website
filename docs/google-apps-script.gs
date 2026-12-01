@@ -4,9 +4,9 @@
  * WHAT IT DOES
  *   payload has bookingId    → "Session Bookings" tab (one row per booking, updated in place)
  *   payload has subscriberId → "Newsletter Subscribers" tab
- *   payload has submissionId → Contact / Leads tab (same 13 columns as before)
+ *   payload has submissionId → Contact / Leads tab (the original 13 columns stay where
+ *                              they are; every other form field gets its own column after)
  *   anything else            → rejected, nothing is written
- *   The two new tabs and their headers are created on first use.
  *
  * INSTALL — do this BEFORE deploying the website. The previous script doesn't know
  * about bookings and would add a near-blank row to the Leads tab for each one.
@@ -15,8 +15,10 @@
  *   3. Deploy → Manage deployments → Edit (pencil) → Version: "New version" → Deploy.
  *      Editing the existing deployment keeps the same URL, so .env doesn't change.
  *      Execute as: Me. Who has access: Anyone.
+ *   4. In the editor pick "setup" next to Run and press Run once. It creates every tab
+ *      and column right away (otherwise the first submission does). Approve if asked.
  *
- * .env
+ * .env (and the same variables in Vercel → Settings → Environment Variables)
  *   GOOGLE_SHEET_WEBHOOK_URL          the web app URL ending in /exec
  *   GOOGLE_SHEET_BOOKING_WEBHOOK_URL  optional — only to keep bookings in a different
  *                                     spreadsheet (install this script there too)
@@ -46,11 +48,48 @@ var BOOKING_HEADERS = [
   "Landing Page", "Referrer", "First Seen", "Last Updated"
 ];
 
+// The first 13 columns are written by position, exactly as before. These names are only
+// filled in where the header cell is empty — your own names are kept.
+var LEAD_HEADERS = [
+  "Lead ID", "Created Date / Time", "Name", "Phone", "Email", "Project Type", "Location",
+  "Budget", "Expected Start", "Tracked Source", "Tracked Campaign", "Notes", "Status"
+];
+
+// Service-specific fields: key in src/lib/data/contactForm.ts → column header.
+// A field missing from this list still shows up in "Service Details".
+var LEAD_DETAIL_HEADERS = {
+  spaceType: "Space Type",
+  areas: "Areas to Be Designed",
+  propertyStatus: "Property Status",
+  approximateArea: "Approximate Area (SQ FT)",
+  buildingType: "Building Type",
+  designScope: "Design Scope",
+  furnitureType: "Furniture Type",
+  furnitureRequirement: "Furniture Requirement",
+  quantity: "Quantity",
+  installationRequired: "Installation Required",
+  servicesRequired: "Service Required",
+  floorPlanAvailable: "Floor Plan Available?",
+  projectStatus: "Project Status"
+};
+
+var LEAD_EXTRA_HEADERS = ["Service Details"]
+  .concat(Object.keys(LEAD_DETAIL_HEADERS).map(function (key) { return LEAD_DETAIL_HEADERS[key]; }))
+  .concat(["UTM Medium", "UTM Content", "UTM Term", "Landing Page", "Referrer", "First Seen"]);
+
 var NEWSLETTER_HEADERS = [
   "Subscriber ID", "Created At", "Email", "Status",
   "UTM Source", "UTM Medium", "UTM Campaign", "UTM Content", "UTM Term",
   "Landing Page", "Referrer", "First Seen"
 ];
+
+/** Run once from the editor: creates every tab and column without adding any data. */
+function setup() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  prepareLeads_(leadsSheet_(ss));
+  columnMap_(getOrCreateSheet_(ss, BOOKINGS_SHEET, BOOKING_HEADERS), BOOKING_HEADERS);
+  columnMap_(getOrCreateSheet_(ss, NEWSLETTER_SHEET, NEWSLETTER_HEADERS), NEWSLETTER_HEADERS);
+}
 
 function doPost(e) {
   // One request at a time, so two callbacks for a booking can't both add a row.
@@ -85,8 +124,11 @@ function doPost(e) {
 /* ------------------------------ Contact / Leads ------------------------------ */
 
 function saveLead_(ss, data) {
+  var sheet = leadsSheet_(ss);
+  var columns = prepareLeads_(sheet);
   var attribution = data.attribution || {};
-  leadsSheet_(ss).appendRow([
+
+  var row = [
     text_(data.submissionId),
     Utilities.formatDate(new Date(), TIMEZONE, "yyyy-MM-dd HH:mm:ss"),
     text_(data.name),
@@ -100,8 +142,49 @@ function saveLead_(ss, data) {
     text_(attribution.utm_campaign || "unattributed / unknown"),
     text_(data.notes),
     "New"
-  ]);
+  ];
+  while (row.length < sheet.getLastColumn()) row.push("");
+
+  var extra = {
+    "Service Details": text_(data.serviceDetailsSummary),
+    "UTM Medium": text_(attribution.utm_medium),
+    "UTM Content": text_(attribution.utm_content),
+    "UTM Term": text_(attribution.utm_term),
+    "Landing Page": text_(attribution.landing_page),
+    "Referrer": text_(attribution.referrer),
+    "First Seen": date_(attribution.first_seen)
+  };
+  var details = data.serviceDetails || {};
+  Object.keys(LEAD_DETAIL_HEADERS).forEach(function (key) {
+    var value = details[key];
+    extra[LEAD_DETAIL_HEADERS[key]] = text_(Array.isArray(value) ? value.join(", ") : value);
+  });
+  Object.keys(extra).forEach(function (header) {
+    row[columns[header] - 1] = extra[header];
+  });
+
+  sheet.appendRow(row);
   return "inserted";
+}
+
+/**
+ * Makes sure the Leads tab has a header row and a column for every form field.
+ * Existing headers and rows are kept. Returns header → column for the extra fields.
+ */
+function prepareLeads_(sheet) {
+  if (/^JS-\d{8}-/.test(String(sheet.getRange(1, 1).getValue()))) {
+    sheet.insertRowBefore(1); // row 1 was a lead: the tab had no header row
+  }
+  var width = LEAD_HEADERS.length;
+  ensureColumns_(sheet, width);
+  var existing = sheet.getRange(1, 1, 1, width).getValues()[0];
+  for (var i = 0; i < width; i++) {
+    if (String(existing[i]).trim() === "") {
+      sheet.getRange(1, i + 1).setValue(LEAD_HEADERS[i]).setFontWeight("bold");
+    }
+  }
+  // Extra fields only use columns after the original 13, so they can't overwrite them.
+  return columnMap_(sheet, LEAD_EXTRA_HEADERS, width);
 }
 
 /** The configured tab, or the first one that isn't a tab this script created. */
@@ -219,17 +302,27 @@ function getOrCreateSheet_(ss, name, headers) {
   var sheet = ss.getSheetByName(name);
   if (!sheet) sheet = ss.insertSheet(name, ss.getSheets().length); // last, so leads stay first
   if (sheet.getLastRow() === 0) {
+    ensureColumns_(sheet, headers.length);
     sheet.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight("bold");
     sheet.setFrozenRows(1);
   }
   return sheet;
 }
 
-/** Header name → column number. Headers that are missing are added at the end. */
-function columnMap_(sheet, headers) {
+/** New tabs have 26 columns (A–Z); writing past the last one is an error. */
+function ensureColumns_(sheet, count) {
+  var max = sheet.getMaxColumns();
+  if (count > max) sheet.insertColumnsAfter(max, count - max);
+}
+
+/**
+ * Header name → column number, ignoring the first `skip` columns. Headers that
+ * are missing are added at the end.
+ */
+function columnMap_(sheet, headers, skip) {
   var existing = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
   var map = {};
-  for (var i = 0; i < existing.length; i++) {
+  for (var i = skip || 0; i < existing.length; i++) {
     var header = String(existing[i]).trim();
     if (header && !map[header]) map[header] = i + 1;
   }
@@ -237,6 +330,7 @@ function columnMap_(sheet, headers) {
   headers.forEach(function (header) {
     if (map[header]) return;
     last++;
+    ensureColumns_(sheet, last);
     sheet.getRange(1, last).setValue(header).setFontWeight("bold");
     map[header] = last;
   });

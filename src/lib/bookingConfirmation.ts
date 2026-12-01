@@ -9,7 +9,8 @@ import {
   type EmailRows,
 } from "@/lib/emailTemplates";
 import { syncBookingToSheet } from "@/lib/googleSheets";
-import { escapeHtml, getMailAddresses, sendEmails } from "@/lib/mailer";
+import { escapeHtml, getMailAddresses, sendEmails, type EmailResults } from "@/lib/mailer";
+import { getBookingsCollection, recordNotifications } from "@/lib/mongodb";
 import type { SslcommerzTransaction } from "@/lib/sslcommerz";
 import { designSession } from "@/lib/data/packages";
 
@@ -99,7 +100,7 @@ export async function notifyBookingInitiated(booking: Booking): Promise<void> {
     if (!emailClient) {
       console.warn(`[Booking] Too many requests from one address — client email skipped for ${booking.bookingId}`);
     }
-    await sendEmails(booking.bookingId, {
+    return sendEmails(booking.bookingId, {
       Admin: {
         to: getMailAddresses().adminEmail,
         replyTo: booking.email,
@@ -137,15 +138,19 @@ export async function notifyBookingInitiated(booking: Booking): Promise<void> {
     });
   };
 
-  const results = await Promise.allSettled([
+  const [sheet, emails] = await Promise.allSettled([
     syncBookingToSheet(booking, "create_booking"),
     sendEmailsForRequest(),
   ]);
-  for (const result of results) {
+  for (const result of [sheet, emails]) {
     if (result.status === "rejected") {
       console.error(`[Booking] Notification failed for ${booking.bookingId}:`, result.reason);
     }
   }
+  await recordNotifications(getBookingsCollection, { bookingId: booking.bookingId }, "initiated", {
+    sheet: sheet.status === "fulfilled" && sheet.value ? "saved" : "failed",
+    ...(emails.status === "fulfilled" ? emails.value : { emails: `failed: ${emails.reason}` }),
+  });
 }
 
 /** Records a failed/cancelled attempt (sheet after the response), without ever downgrading a paid booking. */
@@ -170,10 +175,15 @@ export async function confirmPaidBooking(tx: SslcommerzTransaction): Promise<voi
   // Repeated on the second callback too: it updates the same row, and
   // retries the sheet if the first callback couldn't reach it.
   after(() => syncBookingToSheet(booking, "update_payment"));
-  if (firstConfirmation) after(() => sendPaidEmails(booking));
+  if (firstConfirmation) {
+    after(async () => {
+      const emails = await sendPaidEmails(booking);
+      await recordNotifications(getBookingsCollection, { bookingId: booking.bookingId }, "paid", emails);
+    });
+  }
 }
 
-async function sendPaidEmails(booking: Booking): Promise<void> {
+async function sendPaidEmails(booking: Booking): Promise<EmailResults> {
   let invoiceAttachments: Array<{ filename: string; content: Buffer; contentType: string }> = [];
   try {
     invoiceAttachments = [
@@ -188,7 +198,7 @@ async function sendPaidEmails(booking: Booking): Promise<void> {
   }
 
   const payment = booking.payment;
-  await sendEmails(booking.bookingId, {
+  return sendEmails(booking.bookingId, {
     Admin: {
       to: getMailAddresses().adminEmail,
       replyTo: booking.email || undefined,

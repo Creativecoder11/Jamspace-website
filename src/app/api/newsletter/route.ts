@@ -9,7 +9,7 @@ import {
 import { pushToGoogleSheet } from "@/lib/googleSheets";
 import { readLocalJson, writeLocalJson } from "@/lib/localJson";
 import { getMailAddresses, sendEmails } from "@/lib/mailer";
-import { getNewsletterCollection } from "@/lib/mongodb";
+import { getNewsletterCollection, recordNotifications } from "@/lib/mongodb";
 
 export const runtime = "nodejs";
 
@@ -81,7 +81,7 @@ export async function POST(request: Request) {
     // subscribed nor can be used to email one address repeatedly.
     if (await saveSubscriber(subscriber)) {
       const { subscriberId } = subscriber;
-      await Promise.all([
+      const [sheetSaved, emails] = await Promise.all([
         pushToGoogleSheet(subscriber, `subscriber ${subscriberId}`),
         sendEmails(subscriberId, {
           Admin: {
@@ -109,6 +109,10 @@ export async function POST(request: Request) {
           },
         }),
       ]);
+      await recordNotifications(getNewsletterCollection, { email }, "submitted", {
+        sheet: sheetSaved ? "saved" : "failed",
+        ...emails,
+      });
     }
 
     return NextResponse.json({ accepted: true });

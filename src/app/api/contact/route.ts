@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
-import { getLeadsCollection } from "@/lib/mongodb";
+import { getLeadsCollection, recordNotifications } from "@/lib/mongodb";
 import { escapeHtml, getMailAddresses, sendEmails } from "@/lib/mailer";
 import { normalizeAttribution } from "@/lib/attributionRecord";
 import { pushToGoogleSheet } from "@/lib/googleSheets";
@@ -212,7 +212,7 @@ export async function POST(request: Request) {
       ["Notes", notes],
     ];
 
-    await Promise.all([
+    const [sheetSaved, emails] = await Promise.all([
       pushToGoogleSheet(leadRecord, `lead ${submissionId}`),
       sendEmails(submissionId, {
         Admin: {
@@ -244,6 +244,10 @@ export async function POST(request: Request) {
         },
       }),
     ]);
+    await recordNotifications(getLeadsCollection, { submissionId }, "submitted", {
+      sheet: sheetSaved ? "saved" : "failed",
+      ...emails,
+    });
 
     return NextResponse.json(
       {
