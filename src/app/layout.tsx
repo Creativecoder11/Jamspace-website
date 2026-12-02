@@ -4,7 +4,6 @@ import { SmoothScrollProvider } from "@/lib/lenis";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { AnimatedFavicon } from "@/components/ui/AnimatedFavicon";
-import { FacebookPixel } from "@/components/analytics/FacebookPixel";
 import { AttributionTracker } from "@/components/analytics/AttributionTracker";
 import { CookieConsent } from "@/components/analytics/CookieConsent";
 import { FloatingWhatsApp } from "@/components/ui/FloatingWhatsApp";
@@ -71,7 +70,6 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const fbPixelId = process.env.NEXT_PUBLIC_FACEBOOK_PIXEL_ID;
   const gtmId = process.env.NEXT_PUBLIC_GTM_ID || "GTM-PMJR3X8R";
 
   return (
@@ -112,7 +110,6 @@ export default function RootLayout({
           <Footer />
         </SmoothScrollProvider>
 
-        {fbPixelId && <FacebookPixel pixelId={fbPixelId} />}
         <AttributionTracker />
         <CookieConsent />
         <FloatingWhatsApp />

@@ -22,8 +22,6 @@ export function initAttribution(): void {
 
   try {
     const existing = sessionStorage.getItem(STORAGE_KEY);
-    if (existing) return;
-
     const urlParams = new URLSearchParams(window.location.search);
     const hasAnyUtm =
       urlParams.has("utm_source") ||
@@ -31,6 +29,9 @@ export function initAttribution(): void {
       urlParams.has("utm_campaign") ||
       urlParams.has("utm_content") ||
       urlParams.has("utm_term");
+
+    // Preserve stored attribution across internal page navigation, but update if a new ad URL brings UTMs.
+    if (existing && !hasAnyUtm) return;
 
     const utm_source = urlParams.get("utm_source") || "unattributed / unknown";
     const utm_medium = urlParams.get("utm_medium") || "unattributed / unknown";
