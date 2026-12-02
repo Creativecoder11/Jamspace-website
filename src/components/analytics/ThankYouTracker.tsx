@@ -58,6 +58,7 @@ export function ThankYouTracker({
           budget: cachedData.budget,
           expectedStart: cachedData.expectedStart,
           notes: cachedData.notes,
+          serviceDetails: cachedData.serviceDetails,
           attribution: cachedData.attribution,
         });
       } else {

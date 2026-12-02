@@ -52,7 +52,20 @@ export interface ProjectEnquiryLeadData {
   budget?: string;
   expectedStart?: string;
   notes?: string;
+  /** Service-specific answers (space type, areas, property status, area, …) keyed by field key. */
+  serviceDetails?: Record<string, string | string[]>;
   attribution?: Partial<AttributionData> | Record<string, unknown>;
+}
+
+/** camelCase field keys → snake_case dataLayer keys; multi-select values joined with ", ". */
+function flattenServiceDetails(details?: Record<string, string | string[]>): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (!details) return out;
+  for (const [key, value] of Object.entries(details)) {
+    const snake = key.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
+    out[snake] = Array.isArray(value) ? value.join(", ") : String(value ?? "");
+  }
+  return out;
 }
 
 /**
@@ -73,6 +86,9 @@ export function trackProjectEnquirySuccess(data: ProjectEnquiryLeadData): void {
     budget: data.budget || "not sure",
     expected_start: data.expectedStart || "not sure",
     notes: data.notes || "",
+    // Service-specific fields, e.g. space_type, areas, property_status, approximate_area
+    ...flattenServiceDetails(data.serviceDetails),
+    service_details: data.serviceDetails || {},
     currency: "BDT",
     value: 0,
     // Client contact info for GTM tags (Google Ads Enhanced Conversions, CRM webhooks)

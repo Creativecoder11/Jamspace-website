@@ -380,6 +380,7 @@ export function ContactForm() {
         budget: formData.budget || "not sure",
         expectedStart: formData.expectedStart || "not sure",
         notes: formData.notes.trim(),
+        serviceDetails: detailsCheck.details,
         attribution,
       };
 
