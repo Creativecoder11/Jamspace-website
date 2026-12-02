@@ -1,4 +1,6 @@
 // page-flip ships no type definitions — this covers the parts the brochure uses.
+
+// Website: https://www.npmjs.com/package/page-flip
 declare module "page-flip" {
   export interface PageFlipSettings {
     width: number;
