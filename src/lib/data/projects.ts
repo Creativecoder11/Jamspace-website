@@ -375,7 +375,6 @@ export const projects: Project[] = [
     scopeMaterials: "Light-toned façade planes contrast with recessed glazing and darker balcony rails. Planters sit within the balcony composition, while the dusk renders show how lighting picks out the depth of the façade and the terraces above.",
     scopeDescription: "Architectural design for the mixed-use programme, including spatial planning, façade development, material selection, landscape integration and lighting design.",
 
-    beforeImage: "/images/projects/pti/before.webp",
     afterImage: "/images/projects/pti/after.webp",
 
     challengesMainImage: "/images/projects/pti/challenges1.webp",

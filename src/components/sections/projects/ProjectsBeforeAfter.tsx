@@ -16,7 +16,22 @@ const DragHandle = () => (
     </svg>
 );
 
+const FRAME_CLASS = "relative w-full max-w-335 aspect-1335/590 mx-auto my-10 md:my-16 overflow-hidden";
+
 export default function ProjectsBeforeAfter({ project }: { project: Project }) {
+    // No "before" image for this project: show the final result on its own, in the same frame.
+    if (!project.beforeImage) {
+        return (
+            <div className={FRAME_CLASS}>
+                <Image src={project.afterImage} alt={`${project.name} – final design`} fill sizes="(min-width: 1340px) 1340px, 100vw" className="object-cover" />
+            </div>
+        );
+    }
+
+    return <BeforeAfterSlider beforeImage={project.beforeImage} afterImage={project.afterImage} />;
+}
+
+function BeforeAfterSlider({ beforeImage, afterImage }: { beforeImage: string; afterImage: string }) {
     const [pos, setPos] = useState(50);
     const trackRef = useRef<HTMLDivElement | null>(null);
     const draggingRef = useRef(false);
@@ -41,11 +56,11 @@ export default function ProjectsBeforeAfter({ project }: { project: Project }) {
 
     return (
         <div ref={trackRef} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={stopDragging} onPointerCancel={stopDragging}
-            className="relative w-full max-w-335 aspect-1335/590 mx-auto my-10 md:my-16 cursor-ew-resize select-none overflow-hidden" style={{ touchAction: "none" }}>
+            className={`${FRAME_CLASS} cursor-ew-resize select-none`} style={{ touchAction: "none" }}>
 
-            <Image src={project.afterImage} alt="After renovation" fill sizes="100vw" draggable={false} className="object-cover" />
+            <Image src={afterImage} alt="After renovation" fill sizes="100vw" draggable={false} className="object-cover" />
             <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}>
-                <Image src={project.beforeImage} alt="Before renovation" fill sizes="100vw" draggable={false} className="object-cover" />
+                <Image src={beforeImage} alt="Before renovation" fill sizes="100vw" draggable={false} className="object-cover" />
             </div>
             <span className="absolute left-4 top-4 md:left-12 md:top-12 rounded-xl border border-white/20 bg-[#E92A7B1A] backdrop-blur-md px-3 py-1.5 md:px-4 md:py-2 text-sm md:text-base font-medium text-white shadow-lg">Before</span>
             <span className="absolute right-4 top-4 md:right-12 md:top-12 rounded-xl border border-white/20 bg-[#E92A7B1A] backdrop-blur-md px-3 py-1.5 md:px-4 md:py-2 text-sm md:text-base font-medium text-white shadow-lg">After</span>

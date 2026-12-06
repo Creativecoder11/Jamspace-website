@@ -65,7 +65,8 @@ export interface Project {
   planningItems?: { label: string; image: string }[];
 
   // Before / After
-  beforeImage: string;
+  /** Optional. When omitted, the section shows `afterImage` alone instead of the comparison slider. */
+  beforeImage?: string;
   afterImage: string;
 
   // Challenges
