@@ -4,7 +4,9 @@ import Image from "next/image";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "@/lib/animations/gsap";
 
-interface SlideItem { index: string; audience: string; image: string; }
+interface SlideItem { index: string; audience: string; image: string; alt?: string; }
+
+const slideAlt = (slide: SlideItem) => slide.alt ?? `Residential design ideal for ${slide.audience.replace(/\.$/, "")}`;
 
 const PIN_TOP_OFFSET = 80;
 const SLIDE_TRANSITION_DURATION = 2.5;
@@ -170,7 +172,7 @@ export default function DesignHighlightSilde({ slides, label = "Design Highlight
                 {slides.map((slide, index) => (
                     <div key={slide.index} ref={(el) => { slideRefs.current[index] = el; }} style={{ zIndex: index + 1 }} className="absolute inset-0 overflow-hidden will-change-transform transform-gpu">
                         <div ref={(el) => { imageRefs.current[index] = el; }} className="absolute inset-y-0 inset-x-[-14%] will-change-transform transform-gpu">
-                            <Image src={slide.image} alt={`Residential design ideal for ${slide.audience.replace(/\.$/, "")}`} fill sizes="100vw" priority={index === 0} loading={index === 0 ? "eager" : "lazy"} className="object-cover" />
+                            <Image src={slide.image} alt={slideAlt(slide)} fill sizes="100vw" priority={index === 0} loading={index === 0 ? "eager" : "lazy"} className="object-cover" />
                         </div>
                         <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/75 via-black/10 to-black/25" />
                         <SlideContent slide={slide} totalSlides={slides.length} label={label} />
@@ -181,7 +183,7 @@ export default function DesignHighlightSilde({ slides, label = "Design Highlight
             <div ref={mobileContainerRef} className="flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 py-4 md:hidden">
                 {slides.map((slide, index) => (
                     <div key={slide.index} ref={(el) => { mobileSlideRefs.current[index] = el; }} className="relative h-[50svh] w-[88vw] shrink-0 snap-center overflow-hidden rounded-2xl">
-                        <Image src={slide.image} alt={`Residential design ideal for ${slide.audience.replace(/\.$/, "")}`} fill sizes="88vw" priority={index === 0} loading={index === 0 ? "eager" : "lazy"} className="object-cover" />
+                        <Image src={slide.image} alt={slideAlt(slide)} fill sizes="88vw" priority={index === 0} loading={index === 0 ? "eager" : "lazy"} className="object-cover" />
                         <div className="absolute inset-0 bg-linear-to-t from-black/75 via-black/10 to-black/25" />
                         <SlideContent slide={slide} totalSlides={slides.length} label={label} />
                     </div>

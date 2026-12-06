@@ -49,7 +49,7 @@ export default function ProjectHeroBanner({ project }: { project: Project }) {
             </div>
             <div className="relative mt-5">
                 <div className="relative px-4 md:px-0">
-                    <Image src={project.heroImage} width={1600} height={900} alt="Project Image" className="w-full h-90 md:h-175 object-cover" />
+                    <Image src={project.heroImage} width={1600} height={900} alt={project.imageAlts?.hero ?? "Project Image"} className="w-full h-90 md:h-175 object-cover" />
                     <div className="absolute inset-0 bg-black/25" />
                 </div>
                 <div className="absolute inset-x-0 bottom-8">

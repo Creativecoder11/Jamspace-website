@@ -10,6 +10,18 @@ import type { Project } from "@/lib/types";
 const CIRCLE_TEXT =
     "* PLAY THE VIDEO * PLAY THE VIDEO * PLAY THE VIDEO * ";
 
+/** Generic fallbacks, used when a project has no `imageAlts.bento` entry for that slot. */
+const DEFAULT_BENTO_ALTS = [
+    "Living room interior",
+    "Bedroom interior",
+    "Lounge seating area",
+    "Sofa and interior detail",
+    "Kitchen and bar interior",
+    "Kitchen island",
+    "Dining area",
+    "Staircase interior",
+];
+
 export default function ProjectsStoryBento({
     project,
 }: {
@@ -73,6 +85,7 @@ export default function ProjectsStoryBento({
     );
 
     const img = project.bentoImages;
+    const bentoAlt = (i: number) => project.imageAlts?.bento?.[i] ?? DEFAULT_BENTO_ALTS[i];
 
     return (
         <div ref={sectionRef}>
@@ -93,7 +106,7 @@ export default function ProjectsStoryBento({
                     <div className="relative col-span-2 row-span-2 md:col-span-1 md:col-start-1 md:row-span-2 md:row-start-1">
                         <Image
                             src={img[0]}
-                            alt="Living room interior"
+                            alt={bentoAlt(0)}
                             fill
                             quality={75}
                             sizes="(min-width: 768px) 308px, 100vw"
@@ -105,7 +118,7 @@ export default function ProjectsStoryBento({
                     <div className="relative col-span-1 md:col-span-1 md:col-start-2 md:row-start-1">
                         <Image
                             src={img[1]}
-                            alt="Bedroom interior"
+                            alt={bentoAlt(1)}
                             fill
                             quality={75}
                             sizes="(min-width: 768px) 338px, 50vw"
@@ -117,7 +130,7 @@ export default function ProjectsStoryBento({
                     <div className="relative col-span-1 md:col-span-1 md:col-start-3 md:row-start-1">
                         <Image
                             src={img[2]}
-                            alt="Lounge seating area"
+                            alt={bentoAlt(2)}
                             fill
                             quality={75}
                             sizes="(min-width: 768px) 338px, 50vw"
@@ -129,7 +142,7 @@ export default function ProjectsStoryBento({
                     <div className="relative col-span-2 row-span-2 md:col-span-1 md:col-start-4 md:row-span-2 md:row-start-1">
                         <Image
                             src={img[3]}
-                            alt="Sofa and interior detail"
+                            alt={bentoAlt(3)}
                             fill
                             quality={75}
                             sizes="(min-width: 768px) 310px, 100vw"
@@ -141,7 +154,7 @@ export default function ProjectsStoryBento({
                     <div className="relative col-span-2 row-span-2 md:col-span-2 md:col-start-2 md:row-span-2 md:row-start-2">
                         <Image
                             src={img[4]}
-                            alt="Kitchen and bar interior"
+                            alt={bentoAlt(4)}
                             fill
                             quality={75}
                             sizes="(min-width: 768px) 692px, 100vw"
@@ -154,6 +167,7 @@ export default function ProjectsStoryBento({
                         <video
                             src={project.videoSrc}
                             poster={project.videoPoster}
+                            aria-label={project.imageAlts?.video ?? `${project.name} project video`}
                             muted
                             loop
                             playsInline
@@ -217,7 +231,7 @@ export default function ProjectsStoryBento({
                     <div className="relative col-span-1 md:col-span-1 md:col-start-4 md:row-start-3">
                         <Image
                             src={img[5]}
-                            alt="Kitchen island"
+                            alt={bentoAlt(5)}
                             fill
                             quality={75}
                             sizes="(min-width: 768px) 310px, 50vw"
@@ -229,7 +243,7 @@ export default function ProjectsStoryBento({
                     <div className="relative col-span-1 md:col-span-1 md:col-start-2 md:row-start-4">
                         <Image
                             src={img[6]}
-                            alt="Dining area"
+                            alt={bentoAlt(6)}
                             fill
                             quality={75}
                             sizes="(min-width: 768px) 338px, 50vw"
@@ -241,7 +255,7 @@ export default function ProjectsStoryBento({
                     <div className="relative col-span-2 md:col-span-2 md:col-start-3 md:row-span-1 md:row-start-4">
                         <Image
                             src={img[7]}
-                            alt="Staircase interior"
+                            alt={bentoAlt(7)}
                             fill
                             quality={75}
                             sizes="(min-width: 768px) 664px, 100vw"

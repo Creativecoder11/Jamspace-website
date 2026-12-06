@@ -21,7 +21,7 @@ export default function ProjectsChallenges({ project }: { project: Project }) {
             <div className="mx-auto w-full max-w-335">
                 <div className="flex flex-col md:flex-row gap-10 md:gap-12">
                     <div className="relative w-full aspect-430/545 md:aspect-auto md:w-[430px] md:h-[545px] shrink-0 overflow-hidden">
-                        <Image src={project.challengesMainImage} alt="Poolside terrace interior" fill sizes="(min-width: 768px) 430px, 100vw" className="object-cover" />
+                        <Image src={project.challengesMainImage} alt={project.imageAlts?.challengesMain ?? "Poolside terrace interior"} fill sizes="(min-width: 768px) 430px, 100vw" className="object-cover" />
                     </div>
                     <div className="flex-1 flex flex-col">
                         <h3 className="text-xl md:text-3xl text-accent font-medium">Challenges & Solutions</h3>
@@ -44,7 +44,7 @@ export default function ProjectsChallenges({ project }: { project: Project }) {
                         </ul>
                         <div className="mt-8 md:mt-auto md:pt-8 flex flex-col md:flex-row md:items-end gap-6 md:gap-10">
                             <div className="relative w-full aspect-square md:aspect-auto md:w-[210px] md:h-[210px] shrink-0 overflow-hidden">
-                                <Image src={project.challengesBottomImage} alt="Bathroom interior" fill sizes="(min-width: 768px) 210px, 100vw" className="object-cover" />
+                                <Image src={project.challengesBottomImage} alt={project.imageAlts?.challengesBottom ?? "Bathroom interior"} fill sizes="(min-width: 768px) 210px, 100vw" className="object-cover" />
                             </div>
                             <div className="w-full md:flex-1">
                                 <div className="w-full flex flex-col items-start gap-4 border-b border-border pb-4 md:flex-row md:justify-between md:gap-6 md:pb-3">

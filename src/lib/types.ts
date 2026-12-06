@@ -79,9 +79,28 @@ export interface Project {
   enquiryText?: string;
 
   // Highlight Slides
-  highlightSlides: { index: string; audience: string; image: string }[];
+  /** `alt` is optional; without it the slide falls back to a generic description. */
+  highlightSlides: { index: string; audience: string; image: string; alt?: string }[];
   /** Badge on each highlight slide; defaults to "Our Services Ideal For-". */
   highlightLabel?: string;
+
+  /**
+   * Optional, project-specific alt text for the detail page images (SEO + accessibility).
+   * Any field left out falls back to the component's generic text.
+   */
+  imageAlts?: ProjectImageAlts;
+}
+
+export interface ProjectImageAlts {
+  hero?: string;
+  /** Same order as `bentoImages` (8 entries). */
+  bento?: string[];
+  /** Accessible label for the video tile (describes its poster image). */
+  video?: string;
+  before?: string;
+  after?: string;
+  challengesMain?: string;
+  challengesBottom?: string;
 }
 
 export interface Testimonial {

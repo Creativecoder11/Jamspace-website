@@ -387,11 +387,29 @@ export const projects: Project[] = [
     ],
 
     highlightSlides: [
-      { index: "01", audience: "Contemporary Forms.", image: "/images/projects/pti/slider1.webp" },
-      { index: "02", audience: "Green Balconies.", image: "/images/projects/pti/slider2.webp" },
-      { index: "03", audience: "Layered Façade.", image: "/images/projects/pti/slider3.webp" },
-      { index: "04", audience: "Mixed-Use Planning.", image: "/images/projects/pti/slider4.webp" },
-    ]
+      { index: "01", audience: "Contemporary Forms.", image: "/images/projects/pti/slider1.webp", alt: "PTI Skyline contemporary tower at night — clean modern massing among palms and neighbouring blocks" },
+      { index: "02", audience: "Green Balconies.", image: "/images/projects/pti/slider2.webp", alt: "PTI Skyline green balconies — planted terraces stacked along the illuminated street façade" },
+      { index: "03", audience: "Layered Façade.", image: "/images/projects/pti/slider3.webp", alt: "PTI Skyline layered façade — black-framed glazing set against projecting residential balconies" },
+      { index: "04", audience: "Mixed-Use Planning.", image: "/images/projects/pti/slider4.webp", alt: "PTI Skyline mixed-use tower in Kalshi, Mirpur, Dhaka — commercial base and residential floors in one building" },
+    ],
+
+    imageAlts: {
+      hero: "PTI Skyline mixed-use building in Kalshi, Mirpur, Dhaka — dusk aerial view of the rooftop pool and planted terraces",
+      bento: [
+        "PTI Skyline tower by day — full façade with projecting balconies, planters and a glazed commercial base",
+        "PTI Skyline at night — low-angle view of cantilevered balconies with hanging greenery",
+        "PTI Skyline front elevation in Kalshi, Mirpur — residential tower above a glazed commercial podium",
+        "PTI Skyline aerial night view — lit rooftop pool, terrace gardens and the street below",
+        "PTI Skyline rooftop amenities at night — swimming pool, open-air garden court and terrace lounge",
+        "PTI Skyline night elevation — illuminated commercial floors beneath balconied residential levels",
+        "PTI Skyline corner view by day — staggered balconies, planters and the rooftop frame",
+        "PTI Skyline street-level entrance at night — lit lobby, glazed commercial bays and landscaped frontage",
+      ],
+      video: "PTI Skyline apartment interior — kitchen with breakfast bar and pendant lights",
+      after: "PTI Skyline final design — glazed commercial base, planted terraces and main entrance at street level",
+      challengesMain: "PTI Skyline residential tower — balcony rhythm, planters and rooftop frame against a clear sky",
+      challengesBottom: "PTI Skyline façade detail — black-framed glazing on the commercial floors beneath planted balconies",
+    },
   },
 
   {

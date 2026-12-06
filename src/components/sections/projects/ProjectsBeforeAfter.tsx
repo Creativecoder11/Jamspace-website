@@ -23,15 +23,22 @@ export default function ProjectsBeforeAfter({ project }: { project: Project }) {
     if (!project.beforeImage) {
         return (
             <div className={FRAME_CLASS}>
-                <Image src={project.afterImage} alt={`${project.name} – final design`} fill sizes="(min-width: 1340px) 1340px, 100vw" className="object-cover" />
+                <Image src={project.afterImage} alt={project.imageAlts?.after ?? `${project.name} — final design`} fill sizes="(min-width: 1340px) 1340px, 100vw" className="object-cover" />
             </div>
         );
     }
 
-    return <BeforeAfterSlider beforeImage={project.beforeImage} afterImage={project.afterImage} />;
+    return (
+        <BeforeAfterSlider
+            beforeImage={project.beforeImage}
+            afterImage={project.afterImage}
+            beforeAlt={project.imageAlts?.before ?? "Before renovation"}
+            afterAlt={project.imageAlts?.after ?? "After renovation"}
+        />
+    );
 }
 
-function BeforeAfterSlider({ beforeImage, afterImage }: { beforeImage: string; afterImage: string }) {
+function BeforeAfterSlider({ beforeImage, afterImage, beforeAlt, afterAlt }: { beforeImage: string; afterImage: string; beforeAlt: string; afterAlt: string }) {
     const [pos, setPos] = useState(50);
     const trackRef = useRef<HTMLDivElement | null>(null);
     const draggingRef = useRef(false);
@@ -58,9 +65,9 @@ function BeforeAfterSlider({ beforeImage, afterImage }: { beforeImage: string; a
         <div ref={trackRef} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={stopDragging} onPointerCancel={stopDragging}
             className={`${FRAME_CLASS} cursor-ew-resize select-none`} style={{ touchAction: "none" }}>
 
-            <Image src={afterImage} alt="After renovation" fill sizes="100vw" draggable={false} className="object-cover" />
+            <Image src={afterImage} alt={afterAlt} fill sizes="100vw" draggable={false} className="object-cover" />
             <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}>
-                <Image src={beforeImage} alt="Before renovation" fill sizes="100vw" draggable={false} className="object-cover" />
+                <Image src={beforeImage} alt={beforeAlt} fill sizes="100vw" draggable={false} className="object-cover" />
             </div>
             <span className="absolute left-4 top-4 md:left-12 md:top-12 rounded-xl border border-white/20 bg-[#E92A7B1A] backdrop-blur-md px-3 py-1.5 md:px-4 md:py-2 text-sm md:text-base font-medium text-white shadow-lg">Before</span>
             <span className="absolute right-4 top-4 md:right-12 md:top-12 rounded-xl border border-white/20 bg-[#E92A7B1A] backdrop-blur-md px-3 py-1.5 md:px-4 md:py-2 text-sm md:text-base font-medium text-white shadow-lg">After</span>
