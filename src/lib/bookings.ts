@@ -3,6 +3,7 @@ import { ObjectId } from "mongodb";
 import { getBookingsCollection } from "@/lib/mongodb";
 import { readLocalJson, writeLocalJson } from "@/lib/localJson";
 import type { AttributionRecord } from "@/lib/attributionRecord";
+import { PENDING_HOLD_MINUTES, slotKey } from "@/lib/bookingSchedule";
 
 export type BookingStatus = "Pending" | "Paid" | "Failed" | "Cancelled";
 export type PaymentStatus = "Payment Not Done" | "Payment Done";
@@ -24,6 +25,14 @@ export interface Booking {
   email: string;
   location: string;
   notes: string;
+  /** Session date in Asia/Dhaka, "YYYY-MM-DD". Empty on bookings made before slots existed. */
+  sessionDate: string;
+  /** Weekday name, "Sunday" to "Thursday". */
+  sessionDay: string;
+  /** Slot label, e.g. "10:00 AM – 11:00 AM". */
+  sessionTime: string;
+  /** Always "Asia/Dhaka". */
+  sessionTimezone: string;
   amount: number;
   currency: "BDT";
   status: BookingStatus;
@@ -183,4 +192,70 @@ export async function markBookingUnpaid(
     updated ??= local[index];
   }
   return updated;
+}
+
+export interface TakenSlot {
+  bookingId: string;
+  email: string;
+  date: string;
+  time: string;
+  status: BookingStatus;
+}
+
+/**
+ * Slots that can't be booked: every paid booking, plus unpaid bookings made in
+ * the last PENDING_HOLD_MINUTES (the customer may still be on the payment
+ * page). Reads MongoDB and the local JSON backup; MongoDB wins on conflicts.
+ */
+export async function getTakenSlots(
+  range: { from: string; to: string },
+  now: Date = new Date(),
+): Promise<TakenSlot[]> {
+  const holdCutoff = new Date(now.getTime() - PENDING_HOLD_MINUTES * 60_000).toISOString();
+  const blocks = (b: Partial<Booking>) =>
+    !!b.sessionDate &&
+    !!b.sessionTime &&
+    b.sessionDate >= range.from &&
+    b.sessionDate <= range.to &&
+    (b.status === "Paid" || (b.status === "Pending" && (b.createdAt ?? "") >= holdCutoff));
+
+  const byId = new Map<string, Partial<Booking>>();
+  for (const b of readLocalJson<Booking>(LOCAL_FILE)) {
+    if (b.bookingId) byId.set(b.bookingId, b);
+  }
+  try {
+    const collection = await getBookingsCollection();
+    const docs = await collection
+      ?.find(
+        // Every status, so a cancelled record here overrides a stale local copy.
+        { sessionDate: { $gte: range.from, $lte: range.to } },
+        { projection: { _id: 0, bookingId: 1, email: 1, sessionDate: 1, sessionTime: 1, status: 1, createdAt: 1 } },
+      )
+      .toArray();
+    for (const doc of docs ?? []) {
+      const b = doc as unknown as Partial<Booking>;
+      if (b.bookingId) byId.set(b.bookingId, b);
+    }
+  } catch (err) {
+    console.error("[Bookings] MongoDB availability lookup failed:", err);
+  }
+
+  return [...byId.values()].filter(blocks).map((b) => ({
+    bookingId: b.bookingId ?? "",
+    email: b.email ?? "",
+    date: b.sessionDate ?? "",
+    time: b.sessionTime ?? "",
+    status: b.status ?? "Pending",
+  }));
+}
+
+/** Other bookings holding the same date + slot (see getTakenSlots). */
+export async function findSlotConflicts(
+  booking: Pick<Booking, "bookingId" | "sessionDate" | "sessionTime">,
+  now: Date = new Date(),
+): Promise<TakenSlot[]> {
+  if (!booking.sessionDate || !booking.sessionTime) return [];
+  const key = slotKey(booking.sessionDate, booking.sessionTime);
+  const taken = await getTakenSlots({ from: booking.sessionDate, to: booking.sessionDate }, now);
+  return taken.filter((t) => t.bookingId !== booking.bookingId && slotKey(t.date, t.time) === key);
 }

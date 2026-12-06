@@ -23,6 +23,12 @@
  *   GOOGLE_SHEET_BOOKING_WEBHOOK_URL  optional — only to keep bookings in a different
  *                                     spreadsheet (install this script there too)
  *
+ * UPGRADING AN EXISTING SHEET
+ *   Redeploy (step 3) and run "setup" once (step 4). The "Session Date", "Session Day"
+ *   and "Session Time" columns are added after the last column of "Session Bookings";
+ *   existing rows and columns stay exactly where they are. Older bookings keep those
+ *   cells empty.
+ *
  * EDITING THE SHEET
  *   Bookings columns are found by header name: you can reorder them or add your own,
  *   but don't rename the headers below. Anyone with the webhook URL can add rows, so
@@ -37,9 +43,14 @@ var LEADS_SHEET = "";
 var TIMEZONE = "Asia/Dhaka";
 var PAID = "Payment Done";
 var NOT_PAID = "Payment Not Done";
+// Filled in on update when still empty (a row added before these columns existed).
+var BOOKING_SESSION_HEADERS = ["Session Date", "Session Day", "Session Time"];
 
+// On a new tab the columns follow this order. On an existing tab, headers it is missing
+// (e.g. the Session columns) are added after its last column — existing rows don't move.
 var BOOKING_HEADERS = [
-  "Booking ID", "Created At", "Name", "Phone", "Email", "Project Location", "Notes",
+  "Booking ID", "Created At", "Session Date", "Session Day", "Session Time",
+  "Name", "Phone", "Email", "Project Location", "Notes",
   "Amount", "Currency", "Booking Status", "Payment Status",
   "Paid At", "Paid Amount", "Paid Currency", "Payment Method",
   "Bank Transaction ID", "Validation ID", "Transaction Date",
@@ -218,9 +229,10 @@ function saveBooking_(ss, data) {
 
   // Already on the sheet: only payment columns change, so edits made by the team
   // to names, notes etc. stay. A paid booking is never set back to not paid.
+  var filled = fillBlankValues_(sheet, columns, row, sessionValues_(data), BOOKING_SESSION_HEADERS);
   var currentStatus = String(sheet.getRange(row, columns["Payment Status"]).getValue());
   if (data.action !== "update_payment" || (currentStatus === PAID && data.paymentStatus !== PAID)) {
-    return "unchanged";
+    return filled ? "updated" : "unchanged";
   }
   updateValues_(sheet, columns, row, bookingPaymentValues_(data));
   return "updated";
@@ -238,8 +250,18 @@ function bookingFormValues_(data) {
     "Amount": number_(data.amount),
     "Currency": text_(data.currency)
   };
+  merge_(values, sessionValues_(data));
   merge_(values, attributionValues_(data.attribution));
   return values;
+}
+
+/** The date + time slot the client picked (Asia/Dhaka), e.g. 2026-12-06 / Sunday / 10:00 AM – 11:00 AM. */
+function sessionValues_(data) {
+  return {
+    "Session Date": text_(data.sessionDate),
+    "Session Day": text_(data.sessionDay),
+    "Session Time": text_(data.sessionTime)
+  };
 }
 
 function bookingPaymentValues_(data) {
@@ -355,6 +377,20 @@ function appendValues_(sheet, columns, values) {
     row[columns[header] - 1] = values[header];
   });
   sheet.appendRow(row);
+}
+
+/** Writes only into cells that are still empty; returns whether anything was written. */
+function fillBlankValues_(sheet, columns, row, values, headers) {
+  var wrote = false;
+  headers.forEach(function (header) {
+    if (!values[header] || !columns[header]) return;
+    var cell = sheet.getRange(row, columns[header]);
+    if (String(cell.getValue()).trim() === "") {
+      cell.setValue(values[header]);
+      wrote = true;
+    }
+  });
+  return wrote;
 }
 
 function updateValues_(sheet, columns, row, values) {

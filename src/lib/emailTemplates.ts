@@ -51,20 +51,29 @@ interface BookingEmailData {
   bookingId: string;
   amountLabel: string;
   duration: string;
+  /** Raw text, e.g. "Sunday, 06 Dec 2026 • 10:00 AM – 11:00 AM (Dhaka Time)"; "" if none. */
+  sessionLabel?: string;
   submittedRows: EmailRows;
+}
+
+/** Ribbon item for the booked slot, or the session length when no slot was chosen. */
+function sessionRibbon(sessionLabel: string | undefined, duration: string): string {
+  return escapeHtml(sessionLabel ? `Session: ${sessionLabel}` : `Session: ${duration}`);
 }
 
 /** Client confirmation for a paid design session (invoice PDF is attached separately). */
 export function getBookingConfirmationEmailHtml(data: BookingEmailData): string {
-  const { name, bookingId, amountLabel, duration, submittedRows } = data;
+  const { name, bookingId, amountLabel, duration, sessionLabel, submittedRows } = data;
 
   return renderBrandedEmail({
     title: "Jam Space — Design Session Confirmed",
-    ribbon: [`Booking Ref: ${bookingId}`, `Paid: ${amountLabel}`, `Session: ${duration}`],
+    ribbon: [escapeHtml(`Booking Ref: ${bookingId}`), sessionRibbon(sessionLabel, duration), escapeHtml(`Paid: ${amountLabel}`)],
     name,
     paragraphs: [
       "Thank you for booking a design session with Jam Space. Your payment has been received and your session is confirmed.",
-      "A member of our design team will contact you within one business day (9:00 AM – 7:00 PM) to schedule your session at a time that suits you. Your invoice is attached to this email for your records.",
+      sessionLabel
+        ? `Your ${escapeHtml(duration.toLowerCase())} session is booked for <strong>${escapeHtml(sessionLabel)}</strong>. A member of our design team will be in touch before then to confirm the details. Your invoice is attached to this email for your records.`
+        : "A member of our design team will contact you within one business day (9:00 AM – 7:00 PM) to schedule your session at a time that suits you. Your invoice is attached to this email for your records.",
     ],
     submittedRows,
     calloutText:
@@ -75,15 +84,17 @@ export function getBookingConfirmationEmailHtml(data: BookingEmailData): string 
 
 /** Client acknowledgement sent when a session is requested, before payment. */
 export function getBookingRequestEmailHtml(data: BookingEmailData): string {
-  const { name, bookingId, amountLabel, duration, submittedRows } = data;
+  const { name, bookingId, amountLabel, duration, sessionLabel, submittedRows } = data;
 
   return renderBrandedEmail({
     title: "Jam Space — Session Booking Request Received",
-    ribbon: [`Booking Ref: ${bookingId}`, "Payment Not Done", `Session: ${duration}`],
+    ribbon: [escapeHtml(`Booking Ref: ${bookingId}`), sessionRibbon(sessionLabel, duration), "Payment Not Done"],
     name,
     paragraphs: [
-      "Thank you for requesting a design session with Jam Space. We have received your details.",
-      `Your booking will be finalized once your payment of ${amountLabel} is completed. If you have already paid, you will receive a separate confirmation email with your invoice and don't need to do anything else.`,
+      sessionLabel
+        ? `Thank you for requesting a design session with Jam Space. We have received your details and your requested slot: <strong>${escapeHtml(sessionLabel)}</strong>.`
+        : "Thank you for requesting a design session with Jam Space. We have received your details.",
+      `Your booking — and your time slot — will be finalized once your payment of ${escapeHtml(amountLabel)} is completed. If you have already paid, you will receive a separate confirmation email with your invoice and don't need to do anything else.`,
     ],
     submittedRows,
     calloutText:

@@ -1,7 +1,8 @@
 import { after, NextResponse } from "next/server";
 import { normalizeAttribution } from "@/lib/attributionRecord";
 import { notifyBookingInitiated } from "@/lib/bookingConfirmation";
-import { createBookingId, saveBooking, type Booking } from "@/lib/bookings";
+import { createBookingId, findSlotConflicts, saveBooking, type Booking } from "@/lib/bookings";
+import { validateSessionSelection } from "@/lib/bookingSchedule";
 import { createPaymentSession, isSslcommerzConfigured } from "@/lib/sslcommerz";
 import { designSession } from "@/lib/data/packages";
 import { getSiteUrl } from "@/lib/siteUrl";
@@ -20,7 +21,9 @@ function field(body: Record<string, unknown>, key: string, max: number): string 
 }
 
 /**
- * Records a pending design-session booking (MongoDB, local JSON, Google Sheets),
+ * Validates the chosen date + time slot (Sunday to Thursday, 10 AM – 7 PM
+ * Dhaka time, not already taken), records a pending design-session booking
+ * (MongoDB, local JSON, Google Sheets),
  * emails the client and the studio, and returns the SSLCommerz gateway URL.
  */
 export async function POST(request: Request) {
@@ -53,6 +56,33 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: false, error: "Please enter your project location." }, { status: 400 });
     }
 
+    // Date + time slot: schedule rules first, then other bookings.
+    const session = validateSessionSelection(body.sessionDate, body.sessionTime);
+    if (!session.ok) {
+      return NextResponse.json({ ok: false, error: session.error, field: session.field }, { status: 400 });
+    }
+    const bookingId = createBookingId();
+    const conflicts = await findSlotConflicts({
+      bookingId,
+      sessionDate: session.sessionDate,
+      sessionTime: session.sessionTime,
+    });
+    // The same person retrying after leaving the payment page keeps their own hold.
+    const blocking = conflicts.filter(
+      (c) => c.status === "Paid" || c.email.toLowerCase() !== email.toLowerCase(),
+    );
+    if (blocking.length > 0) {
+      return NextResponse.json(
+        {
+          ok: false,
+          field: "time",
+          slotTaken: true,
+          error: "Sorry, that time slot has just been booked. Please choose another time or date.",
+        },
+        { status: 409 },
+      );
+    }
+
     if (!isSslcommerzConfigured()) {
       console.error("[Booking] SSLCOMMERZ_STORE_ID / SSLCOMMERZ_STORE_PASSWORD are not set.");
       return NextResponse.json(
@@ -62,13 +92,17 @@ export async function POST(request: Request) {
     }
 
     const booking: Booking = {
-      bookingId: createBookingId(),
+      bookingId,
       createdAt: new Date().toISOString(),
       name,
       phone,
       email,
       location,
       notes,
+      sessionDate: session.sessionDate,
+      sessionDay: session.sessionDay,
+      sessionTime: session.sessionTime,
+      sessionTimezone: session.sessionTimezone,
       amount: designSession.price,
       currency: "BDT",
       status: "Pending",

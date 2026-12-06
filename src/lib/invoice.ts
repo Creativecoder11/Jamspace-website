@@ -3,6 +3,7 @@ import path from "path";
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import { contactInfo } from "@/lib/data/footer";
 import { designSession } from "@/lib/data/packages";
+import { formatSessionDate, SESSION_TIMEZONE } from "@/lib/bookingSchedule";
 
 export interface InvoiceData {
   bookingId: string;
@@ -12,6 +13,11 @@ export interface InvoiceData {
   phone: string;
   location: string;
   amount: number;
+  /** "YYYY-MM-DD" in Asia/Dhaka; empty for bookings made before slots existed. */
+  sessionDate?: string;
+  /** "10:00 AM – 11:00 AM" */
+  sessionTime?: string;
+  sessionTimezone?: string;
   cardType?: string;
   bankTranId?: string;
 }
@@ -118,6 +124,17 @@ export async function generateInvoicePdf(data: InvoiceData): Promise<Uint8Array>
   y -= 80;
   page.drawLine({ start: { x: margin, y: y + 20 }, end: { x: right, y: y + 20 }, thickness: 0.75, color: LINE });
   text("BILLED TO", margin, y, 8, bold, MUTED);
+
+  // Booked session (right column, level with "Billed to")
+  const sessionDate = formatSessionDate(data.sessionDate);
+  // The standard fonts can't draw the en dash, so use a plain hyphen.
+  const sessionTime = (data.sessionTime ?? "").replace(/\s*[–—]\s*/g, " - ");
+  if (sessionDate && sessionTime) {
+    textRight("SESSION DATE & TIME", y, 8, bold, MUTED);
+    textRight(sessionDate, y - 18, 12, bold);
+    textRight(sessionTime, y - 34, 10);
+    textRight(`Time zone: ${data.sessionTimezone || SESSION_TIMEZONE} (UTC+6)`, y - 48, 9, regular, MUTED);
+  }
   y -= 18;
   text(data.name, margin, y, 12, bold);
   y -= 16;
@@ -140,6 +157,10 @@ export async function generateInvoicePdf(data: InvoiceData): Promise<Uint8Array>
   textRight(formatBdt(data.amount), y, 10);
   y -= 15;
   text("Personalised professional guidance with a written action summary.", margin + 12, y, 9, regular, MUTED);
+  if (sessionDate && sessionTime) {
+    y -= 13;
+    text(`Session: ${sessionDate}, ${sessionTime} (${data.sessionTimezone || SESSION_TIMEZONE})`, margin + 12, y, 9, regular, MUTED);
+  }
 
   y -= 24;
   page.drawLine({ start: { x: margin, y }, end: { x: right, y }, thickness: 0.75, color: LINE });
@@ -182,7 +203,9 @@ export async function generateInvoicePdf(data: InvoiceData): Promise<Uint8Array>
   page.drawLine({ start: { x: margin, y: footerY + 26 }, end: { x: right, y: footerY + 26 }, thickness: 0.75, color: LINE });
   drawWrapped(
     page,
-    "Thank you for booking a design session with Jam Space. Our team will contact you to schedule your session. This is a computer-generated invoice and does not require a signature.",
+    sessionDate && sessionTime
+      ? `Thank you for booking a design session with Jam Space. Your session is booked for ${sessionDate}, ${sessionTime} (${data.sessionTimezone || SESSION_TIMEZONE}); our team will contact you to confirm the details. This is a computer-generated invoice and does not require a signature.`
+      : "Thank you for booking a design session with Jam Space. Our team will contact you to schedule your session. This is a computer-generated invoice and does not require a signature.",
     { x: margin, y: footerY, size: 8.5, font: regular, color: MUTED, maxWidth: right - margin },
   );
 

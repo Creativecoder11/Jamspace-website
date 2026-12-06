@@ -1,16 +1,24 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useLenis } from "lenis/react";
-import { Clock, X } from "lucide-react";
+import { CalendarDays, Clock, X } from "lucide-react";
 import { gsap } from "@/lib/animations/gsap";
 
 import { Button } from "@/components/ui/Button";
 import { designSession } from "@/lib/data/packages";
 import { getAttribution } from "@/lib/attribution";
 import { trackBookingCheckout } from "@/lib/analytics";
+import { formatSessionSummary, slotKey, validateSessionSelection } from "@/lib/bookingSchedule";
+import {
+  firstOpenDate,
+  SessionPicker,
+  slotStates,
+  type AvailabilityStatus,
+  type SessionSelection,
+} from "@/components/sections/packages/SessionPicker";
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const phoneRegex = /^(\+?8801[3-9]\d{8}|01[3-9]\d{8}|\+?[1-9]\d{7,14})$/;
@@ -18,6 +26,36 @@ const phoneRegex = /^(\+?8801[3-9]\d{8}|01[3-9]\d{8}|\+?[1-9]\d{7,14})$/;
 // Same underline field style as the Contact form.
 const inputClass =
   "mt-2 w-full border-b border-border bg-transparent pb-2 text-sm md:text-base text-foreground placeholder:text-muted/60 focus:border-accent focus:outline-none transition-colors";
+
+/** The visitor's last unpaid booking, so its slot hold doesn't block them on a retry. */
+const LAST_BOOKING_KEY = "jamspace:last-booking-id";
+
+function readLastBookingId(): string {
+  try {
+    return window.sessionStorage.getItem(LAST_BOOKING_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+type FormError = { message: string; field?: "date" | "time" };
+
+/** Taken slots as slotKey()s, or null when availability couldn't be loaded. */
+async function fetchBookedSlots(): Promise<Set<string> | null> {
+  try {
+    const exclude = readLastBookingId();
+    const res = await fetch(
+      `/api/booking/availability${exclude ? `?exclude=${encodeURIComponent(exclude)}` : ""}`,
+      { cache: "no-store" },
+    );
+    const data = (await res.json()) as { ok?: boolean; booked?: Array<{ date: string; time: string }> };
+    if (!res.ok || !data.ok || !Array.isArray(data.booked)) throw new Error("Bad availability response");
+    return new Set(data.booked.map((b) => slotKey(b.date, b.time)));
+  } catch (err) {
+    console.error("[Booking] Could not load availability:", err);
+    return null;
+  }
+}
 
 const emptyForm = {
   name: "",
@@ -56,9 +94,53 @@ export function BookingModal({ open, onClose }: { open: boolean; onClose: () => 
   const firstInputRef = useRef<HTMLInputElement>(null);
   const [form, setForm] = useState(emptyForm);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setErrorState] = useState<FormError | null>(null);
+  const setError = (message: string | null, field?: FormError["field"]) =>
+    setErrorState(message ? { message, field } : null);
   const id = useId();
   const titleId = `${id}-title`;
+  const errorId = `${id}-error`;
+
+  // Date + time slot, and which slots are already taken.
+  const [session, setSession] = useState<SessionSelection>({ date: "", time: "" });
+  const [booked, setBooked] = useState<ReadonlySet<string>>(() => new Set());
+  const [availability, setAvailability] = useState<AvailabilityStatus>("loading");
+  const [now, setNow] = useState(() => new Date());
+  const dateTriggerRef = useRef<HTMLButtonElement>(null);
+  const timeTriggerRef = useRef<HTMLButtonElement>(null);
+
+  const applyAvailability = useCallback((next: Set<string> | null) => {
+    const current = new Date();
+    const taken = next ?? new Set<string>();
+    setNow(current);
+    setBooked(taken);
+    setAvailability(next ? "ready" : "error");
+    // Keep a still-open choice; otherwise drop the time, and pre-select the first open date.
+    setSession((s) => {
+      if (!s.date) return { date: firstOpenDate(taken, current), time: "" };
+      const timeOpen = slotStates(s.date, taken, current).some(
+        (slot) => slot.slot.label === s.time && slot.state === "open",
+      );
+      return timeOpen ? s : { date: s.date, time: "" };
+    });
+  }, []);
+
+  const loadAvailability = useCallback(
+    async () => applyAvailability(await fetchBookedSlots()),
+    [applyAvailability],
+  );
+
+  // Fresh availability every time the modal opens.
+  useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    fetchBookedSlots().then((next) => {
+      if (!cancelled) applyAvailability(next);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, applyAvailability]);
 
   // Lock page scroll, animate in, focus the first field, restore focus on close.
   useEffect(() => {
@@ -130,6 +212,14 @@ export function BookingModal({ open, onClose }: { open: boolean; onClose: () => 
     (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
       setForm((f) => ({ ...f, [key]: e.target.value }));
 
+  const focusGroup = (field: "date" | "time") => {
+    const trigger = field === "date" ? dateTriggerRef.current : timeTriggerRef.current;
+    trigger?.scrollIntoView({ block: "center", behavior: "smooth" });
+    trigger?.focus({ preventScroll: true });
+  };
+
+  const sessionSummary = formatSessionSummary(session.date, session.time);
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (isSubmitting) return;
@@ -141,18 +231,50 @@ export function BookingModal({ open, onClose }: { open: boolean; onClose: () => 
     if (!emailRegex.test(form.email.trim())) return setError("Please enter a valid email address.");
     if (form.location.trim().length < 2) return setError("Please enter your project location.");
 
+    const checked = validateSessionSelection(session.date, session.time);
+    if (!checked.ok) {
+      setError(checked.error, checked.field);
+      focusGroup(checked.field);
+      return;
+    }
+    if (booked.has(slotKey(checked.sessionDate, checked.sessionTime))) {
+      setError("Sorry, that time slot has just been booked. Please choose another time.", "time");
+      setSession((s) => ({ ...s, time: "" }));
+      focusGroup("time");
+      return;
+    }
+
     setIsSubmitting(true);
     try {
       const res = await fetch("/api/booking", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, attribution: getAttribution() }),
+        body: JSON.stringify({
+          ...form,
+          sessionDate: checked.sessionDate,
+          sessionTime: checked.sessionTime,
+          attribution: getAttribution(),
+        }),
       });
       const result = await res.json();
       if (!res.ok || !result.ok || !result.gatewayUrl) {
+        const field = result.field === "date" || result.field === "time" ? result.field : undefined;
+        if (field) {
+          // The slot was taken or ran out meanwhile — show the latest availability.
+          setError(result.error || "Please choose another time.", field);
+          setIsSubmitting(false);
+          await loadAvailability();
+          focusGroup(field);
+          return;
+        }
         throw new Error(result.error || "We couldn't start the payment. Please try again.");
       }
 
+      try {
+        window.sessionStorage.setItem(LAST_BOOKING_KEY, result.bookingId);
+      } catch {
+        // Storage blocked (private mode) — the retry just waits for the hold to expire.
+      }
       trackBookingCheckout(result.bookingId, designSession.price);
       // Hand off to the SSLCommerz hosted payment page.
       window.location.assign(result.gatewayUrl);
@@ -286,20 +408,6 @@ export function BookingModal({ open, onClose }: { open: boolean; onClose: () => 
                   className={inputClass}
                 />
               </Field>
-              <div className="sm:col-span-2">
-                <Field label="Tell Us About Your Project" required={false} htmlFor={`${id}-notes`}>
-                  <textarea
-                    id={`${id}-notes`}
-                    rows={3}
-                    maxLength={2000}
-                    value={form.notes}
-                    onChange={update("notes")}
-                    placeholder="Type Your Message"
-                    className="mt-2 w-full resize-none bg-transparent pb-2 text-sm text-foreground placeholder:text-muted/60 focus:outline-none md:text-base"
-                  />
-                </Field>
-              </div>
-
               {/* Honeypot — hidden from people, filled by bots */}
               <input
                 type="text"
@@ -313,9 +421,53 @@ export function BookingModal({ open, onClose }: { open: boolean; onClose: () => 
               />
             </div>
 
+            <SessionPicker
+              idPrefix={id}
+              value={session}
+              onChange={(next) => {
+                setSession(next);
+                if (error?.field) setError(null);
+              }}
+              booked={booked}
+              status={availability}
+              now={now}
+              invalidField={error?.field ?? null}
+              errorId={errorId}
+              dateTriggerRef={dateTriggerRef}
+              timeTriggerRef={timeTriggerRef}
+            />
+
+            <div className="mt-8 md:mt-10">
+              <Field label="Tell Us About Your Project" required={false} htmlFor={`${id}-notes`}>
+                <textarea
+                  id={`${id}-notes`}
+                  rows={2}
+                  maxLength={2000}
+                  value={form.notes}
+                  onChange={update("notes")}
+                  placeholder="Type Your Message"
+                  className="mt-2 w-full resize-none bg-transparent pb-2 text-sm text-foreground placeholder:text-muted/60 focus:outline-none md:text-base"
+                />
+              </Field>
+            </div>
+
+            {/* Selected slot summary */}
+            <div className="mt-8 flex items-center gap-4 border border-border p-1.5 pr-4" aria-live="polite">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center bg-accent-teal text-white">
+                <CalendarDays className="h-6 w-6" strokeWidth={1.75} />
+              </span>
+              <span>
+                <span className="block text-xs text-muted">Your Session</span>
+                <span className={`block text-sm md:text-base ${sessionSummary ? "text-foreground" : "text-muted"}`}>
+                  {sessionSummary ||
+                    (session.date ? "Now pick a time slot above." : "Pick a date and time above.")}
+                </span>
+              </span>
+            </div>
+
             {error && (
-              <p role="alert" className="mt-4 rounded-lg bg-accent/10 px-4 py-3 text-sm text-accent">
-                {error}
+              <p id={errorId} role="alert" className="mt-4 rounded-lg bg-accent/10 px-4 py-3 text-sm text-accent">
+                {error.message}
               </p>
             )}
 

@@ -1,5 +1,18 @@
 import { after } from "next/server";
-import { getBooking, markBookingPaid, markBookingUnpaid, type Booking } from "@/lib/bookings";
+import {
+  findSlotConflicts,
+  getBooking,
+  markBookingPaid,
+  markBookingUnpaid,
+  type Booking,
+} from "@/lib/bookings";
+import {
+  formatDhakaDateTime,
+  formatSessionDate,
+  formatSessionSummary,
+  formatSessionTime,
+  SESSION_TIMEZONE,
+} from "@/lib/bookingSchedule";
 import { generateInvoicePdf, type InvoiceData } from "@/lib/invoice";
 import {
   getAdminNotificationEmailHtml,
@@ -27,6 +40,10 @@ export function bookingFromTransaction(
     phone: stored?.phone ?? tx.value_c ?? "",
     location: stored?.location ?? tx.value_d ?? "",
     notes: stored?.notes ?? "",
+    sessionDate: stored?.sessionDate ?? "",
+    sessionDay: stored?.sessionDay ?? "",
+    sessionTime: stored?.sessionTime ?? "",
+    sessionTimezone: stored?.sessionTimezone || SESSION_TIMEZONE,
     amount: designSession.price,
     currency: "BDT",
     status: "Paid",
@@ -53,15 +70,30 @@ export function invoiceDataFromBooking(booking: Booking): InvoiceData {
     phone: booking.phone,
     location: booking.location,
     amount: booking.amount,
+    sessionDate: booking.sessionDate,
+    sessionTime: booking.sessionTime,
+    sessionTimezone: booking.sessionTimezone,
     cardType: booking.payment?.cardType,
     bankTranId: booking.payment?.bankTranId,
   };
 }
 
-/** The fields the client filled in on the Book a Session form. */
+/** "Sunday, 06 Dec 2026" — or a note for bookings made before date selection existed. */
+function sessionDateValue(booking: Booking): string {
+  return formatSessionDate(booking.sessionDate) || "Not selected";
+}
+
+/** "10:00 AM – 11:00 AM (Asia/Dhaka)" */
+function sessionTimeValue(booking: Booking): string {
+  return formatSessionTime(booking.sessionTime, booking.sessionTimezone) || "Not selected";
+}
+
+/** The fields the client filled in on the Book a Session form, incl. the chosen slot. */
 function submittedRows(booking: Booking): EmailRows {
   return [
     ["Booking Ref", booking.bookingId],
+    ["Session Date", sessionDateValue(booking)],
+    ["Session Time", sessionTimeValue(booking)],
     ["Name", booking.name],
     ["Phone", booking.phone],
     ["Email", booking.email],
@@ -112,7 +144,7 @@ export async function notifyBookingInitiated(booking: Booking): Promise<void> {
             ...submittedRows(booking),
             ["Amount", `${booking.currency} ${booking.amount}`],
             ["Payment Status", booking.paymentStatus],
-            ["Submitted At", booking.createdAt],
+            ["Submitted At", formatDhakaDateTime(booking.createdAt)],
           ],
           attribution: booking.attribution,
         }),
@@ -126,6 +158,7 @@ export async function notifyBookingInitiated(booking: Booking): Promise<void> {
             bookingId: booking.bookingId,
             amountLabel: designSession.priceLabel,
             duration: designSession.duration,
+            sessionLabel: formatSessionSummary(booking.sessionDate, booking.sessionTime),
             submittedRows: [
               ...submittedRows(booking),
               ["Session Fee", designSession.priceLabel],
@@ -197,12 +230,34 @@ async function sendPaidEmails(booking: Booking): Promise<EmailResults> {
     console.error(`[Booking] Invoice PDF failed for ${booking.bookingId} — sending without it:`, err);
   }
 
+  // Safety net for the rare race where two people paid for the same slot.
+  let conflicts: Awaited<ReturnType<typeof findSlotConflicts>> = [];
+  try {
+    conflicts = (await findSlotConflicts(booking)).filter((c) => c.status === "Paid");
+  } catch (err) {
+    console.error(`[Booking] Slot conflict check failed for ${booking.bookingId}:`, err);
+  }
+  if (conflicts.length) {
+    console.warn(
+      `[Booking] ${booking.bookingId} shares its slot with paid booking(s): ${conflicts.map((c) => c.bookingId).join(", ")}`,
+    );
+  }
+  const sessionSummary = formatSessionSummary(booking.sessionDate, booking.sessionTime);
+  const footerHtml = [
+    conflicts.length
+      ? `<p style="margin-top: 20px; padding: 12px; font-size: 13px; color: #8a1040; background: #fdecf3; border: 1px solid #f29bbd; border-radius: 6px;"><strong>Slot conflict:</strong> this time slot is also paid for by ${escapeHtml(conflicts.map((c) => c.bookingId).join(", "))}. Please contact the client to arrange another time.</p>`
+      : "",
+    sessionSummary
+      ? `<p style="margin-top: 20px; font-size: 13px; color: #555;">The client booked <strong>${escapeHtml(sessionSummary)}</strong>. Please add the 60-minute session to the studio calendar and confirm with the client.</p>`
+      : `<p style="margin-top: 20px; font-size: 13px; color: #555;">No session date was selected — please contact the client to schedule the 60-minute session.</p>`,
+  ].join("");
+
   const payment = booking.payment;
   return sendEmails(booking.bookingId, {
     Admin: {
       to: getMailAddresses().adminEmail,
       replyTo: booking.email || undefined,
-      subject: `[Jam Space Booking] Design Session Paid | ${booking.name} | ${booking.bookingId}`,
+      subject: `[Jam Space Booking] Design Session Paid | ${booking.name}${booking.sessionDate ? ` | ${formatSessionDate(booking.sessionDate, true)} ${booking.sessionTime}` : ""} | ${booking.bookingId}`,
       html: getAdminNotificationEmailHtml({
         heading: "Jam Space — Design Session Booked & Paid",
         reference: booking.bookingId,
@@ -214,10 +269,10 @@ async function sendPaidEmails(booking: Booking): Promise<EmailResults> {
           ["Bank Transaction ID", payment?.bankTranId ?? ""],
           ["Validation ID", payment?.valId ?? ""],
           ["Transaction Date", payment?.tranDate ?? ""],
-          ["Paid At", booking.paidAt ?? ""],
+          ["Paid At", formatDhakaDateTime(booking.paidAt)],
         ],
         attribution: booking.attribution,
-        footerHtml: `<p style="margin-top: 20px; font-size: 13px; color: #555;">Please contact the client to schedule the 60-minute session.</p>`,
+        footerHtml,
       }),
       attachments: invoiceAttachments,
     },
@@ -230,6 +285,7 @@ async function sendPaidEmails(booking: Booking): Promise<EmailResults> {
           bookingId: booking.bookingId,
           amountLabel: designSession.priceLabel,
           duration: designSession.duration,
+          sessionLabel: sessionSummary,
           submittedRows: [
             ...submittedRows(booking),
             ["Amount Paid", designSession.priceLabel],
