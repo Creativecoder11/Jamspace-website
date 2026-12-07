@@ -86,21 +86,26 @@ export default function ResidentialHeroSection({
 
         <div className="overflow-hidden">
           <div ref={ctaTrackRef} className="flex h-full w-max gap-5">
-            {[...ctaStripImages, ...ctaStripImages].map((src, i) => (
+            {[...ctaStripImages, ...ctaStripImages].map((src, i) => {
+              // The strip is rendered twice for a seamless loop; only the first copy is described.
+              const isDuplicate = i >= ctaStripImages.length;
+              return (
               <div
                 key={i}
+                aria-hidden={isDuplicate || undefined}
                 className="relative gap-10 h-65 w-65 shrink-0 md:h-105 md:w-105"
               >
                 <Image
                   src={src}
-                  alt=""
+                  alt={isDuplicate ? "" : content.stripImageAlts?.[i] ?? ""}
                   fill
                   sizes="420px"
                   className="object-cover"
                   priority={i === 0}
                 />
               </div>
-            ))}
+              );
+            })}
           </div>
         </div>
         <Container className="py-12 md:py-20 px-4 md:px-0">

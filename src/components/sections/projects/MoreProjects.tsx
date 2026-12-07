@@ -31,7 +31,7 @@ export function ProjectCard({ project, ctaLabel }: { project: Project; ctaLabel?
         >
             <Image
                 src={project.image}
-                alt={`${project.name} — ${project.location}`}
+                alt={project.imageAlts?.card ?? `${project.name} — ${project.location}`}
                 fill
                 sizes="(min-width: 768px) 40vw, 90vw"
                 className="object-cover transition-transform duration-500 group-hover:scale-105"

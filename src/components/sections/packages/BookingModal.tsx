@@ -334,7 +334,7 @@ export function BookingModal({ open, onClose }: { open: boolean; onClose: () => 
             <div className="relative mt-10 hidden aspect-510/338 w-full overflow-hidden lg:block">
               <Image
                 src="/images/drawing-room.webp"
-                alt="Living room interior designed by Jam Space"
+                alt="Drawing room interior — grey sofa against a book-matched marble panel, white chaise and walnut slatted partition"
                 fill
                 sizes="510px"
                 className="object-cover"

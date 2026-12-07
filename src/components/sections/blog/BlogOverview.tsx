@@ -81,7 +81,7 @@ export default function BlogOverview({ post }: { post: BlogPost }) {
                     <div className="relative mt-4 md:mt-0 w-full aspect-video md:aspect-[16/9] overflow-hidden">
                         <Image
                             src={post.overviewImage}
-                            alt="Overview"
+                            alt={post.overviewImageAlt ?? "Overview"}
                             fill
                             className="object-cover"
                         />

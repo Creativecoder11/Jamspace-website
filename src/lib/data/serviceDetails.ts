@@ -31,6 +31,18 @@ export const serviceDetails = {
         "/images/services/interior-design/carousel/Mask group-9.webp",
         "/images/services/interior-design/carousel/Mask group.webp",
       ],
+      stripImageAlts: [
+        "Taqwaa Residence interior design — curved modular sofa, chaise and slatted timber divider beneath a cove-lit ceiling",
+        "Residential lounge interior design — ring chandelier over beige sofas, bouclé armchairs and a round timber coffee table",
+        "Blue Horizon bedroom interior design — upholstered bed, white slatted wall panels, abstract art and a white pouf",
+        "Vibrant café lounge interior design — colourful ceiling discs, fluted bar counter with stools and an arched orange bookcase",
+        "Taqwaa Residence dining room — marble table, grey upholstered chairs and a crystal chandelier, with the kitchen beyond",
+        "Residential interior design in Dhaka — living room with globe chandelier, cream and tan sofas and timber bookshelves",
+        "Office interior design — twin workstations and mesh chairs beneath Focus Hustle Grow wall lettering and timber slats",
+        "Family lounge interior — bouclé armchair, beige sofa and round timber table framed by bronze and sheer curtains",
+        "Co-working interior design — long timber desks with laptops, green-seat mesh chairs and linear pendants by slatted screens",
+        "Casa Zaheen bedroom interior design — chevron headboard wall with brass inlays, tufted bench and twin pendant lights",
+      ],
       about:
         "Jam Space designs residential and commercial interiors, from individual rooms to full homes, workplaces and retail spaces. We plan layouts, finishes and details around how people use the space and what the project needs to achieve.",
     },
@@ -39,12 +51,12 @@ export const serviceDetails = {
         "Your scope can include layouts, lighting, finishes, furniture and visualisation, depending on what your project needs.",
       cta: { label: "Start a Project", href: enquiryHref("interiors") },
       items: [
-        { title: "Space Planning", image: "/images/services/interior-design/included/Mask group.webp" },
-        { title: "Interior Concepts", image: "/images/services/interior-design/included/Mask group-1.webp" },
-        { title: "Furniture & Joinery", image: "/images/services/interior-design/included/Mask group-2.webp" },
-        { title: "Lighting Design", image: "/images/services/interior-design/included/Mask group-3.webp" },
-        { title: "Materials & Finishes", image: "/images/services/interior-design/included/Mask group-4.webp" },
-        { title: "3D Visualisation", image: "/images/services/interior-design/included/Mask group-5.webp" },
+        { title: "Space Planning", image: "/images/services/interior-design/included/Mask group.webp", alt: "Space planning for interior design — dimensioned apartment floor plan peeling back to a furnished 3D three-bedroom layout" },
+        { title: "Interior Concepts", image: "/images/services/interior-design/included/Mask group-1.webp", alt: "Interior design concept for open-plan living and dining — fireplace, oak shelving and floor-to-ceiling garden views" },
+        { title: "Furniture & Joinery", image: "/images/services/interior-design/included/Mask group-2.webp", alt: "Furniture and joinery design — exploded view of a bespoke desk with black stone top, drawer runners and brass legs" },
+        { title: "Lighting Design", image: "/images/services/interior-design/included/Mask group-3.webp", alt: "Interior lighting design — warm cove-lit ceiling, recessed spotlights and a drum pendant over a curved-sofa living room" },
+        { title: "Materials & Finishes", image: "/images/services/interior-design/included/Mask group-4.webp", alt: "Materials and finishes for interior design — fan of fluted timber, green marble and stone-effect panels with brass inlays" },
+        { title: "3D Visualisation", image: "/images/services/interior-design/included/Mask group-5.webp", alt: "3D visualisation of a living room interior — overhead view of cream and tan sofas around layered timber and stone tables" },
         
       ],
     },
@@ -54,6 +66,7 @@ export const serviceDetails = {
       cta: { label: "Discuss Your Project", href: enquiryHref("interiors") },
       projectsLink: { label: "See Our Projects", href: "/projects" },
       image: "/images/services/interior-design/our approach.webp",
+      imageAlt: "Bedroom interior design at night — upholstered bed, armchair and slim pendants, with city lights through sheer curtains",
       steps: [
         {
           title: "Understand",
@@ -126,10 +139,10 @@ export const serviceDetails = {
       label: "Ideal For",
       // Two residential, two commercial.
       slides: [
-        { audience: "New Homeowners", image: "/images/services/interior-design/scroll-image/design highlights image.webp" },
-        { audience: "Homeowners Renovating", image: "/images/services/interior-design/scroll-image/design highlights image-2.webp" },
-        { audience: "Workplace Teams", image: "/images/services/interior-design/scroll-image/design highlights image-1.webp" },
-        { audience: "Retail & Hospitality Businesses", image: "/images/services/interior-design/scroll-image/design highlights image-3.webp" },
+        { audience: "New Homeowners", image: "/images/services/interior-design/scroll-image/design highlights image.webp", alt: "Interior design for new homeowners in Dhaka — bedroom with padded headboard wall, abstract art and a floating TV unit" },
+        { audience: "Homeowners Renovating", image: "/images/services/interior-design/scroll-image/design highlights image-2.webp", alt: "Home renovation interior design — marble dining table, tan chairs and a fluted bar with hanging glass rack beside the lounge" },
+        { audience: "Workplace Teams", image: "/images/services/interior-design/scroll-image/design highlights image-1.webp", alt: "Workplace interior design for teams — desk rows with green-seat chairs, an illustrated city mural and hanging planters" },
+        { audience: "Retail & Hospitality Businesses", image: "/images/services/interior-design/scroll-image/design highlights image-3.webp", alt: "Hospitality interior design for a restaurant — paper lantern pendants, flared ribbed columns, gold ceiling and red arches" },
       ],
     },
     faq: {
@@ -188,6 +201,16 @@ export const serviceDetails = {
         "/images/services/architectural-design/carousel/Mask group-6.webp",
         "/images/services/architectural-design/carousel/Mask group-7.webp",
       ],
+      stripImageAlts: [
+        "Architectural design for a covered terrace — black-framed sliding glazing, built-in sofa, timber deck and a rattan chair",
+        "Residential architectural design — white tiled apartment block with stacked planter balconies and a patterned side wall",
+        "Architectural design for a mid-rise home — exposed brick panels in a pale concrete frame, black-framed windows and roof deck",
+        "PTI Skyline architectural design — night aerial of the rooftop pool, courtyard tree and lit cantilevered balconies",
+        "Architectural design of a shaded terrace — lit timber steps under a circular roof opening, with a lounger and glass railing",
+        "Residential tower architecture at dusk — low-angle view of timber-lined cantilevered balconies spilling with greenery",
+        "PTI Skyline high-rise in Kalshi, Mirpur, Dhaka — slender tower of stacked balconies and planters rising above palms",
+        "Rooftop pool architectural design — mosaic-tiled pool with a cascading water feature, raised spa tub and palm planting",
+      ],
       about:
         "Jam Space develops building concepts and floor plans for residential, commercial and mixed-use projects. We study the site and brief, then explore the building’s footprint, overall form and how space is allocated across floors before refining the design.",
     },
@@ -196,12 +219,12 @@ export const serviceDetails = {
         "We can develop floor plans, façades and outdoor layouts. Your agreement specifies which drawings and visuals you’ll receive.",
       cta: { label: "Start a Project", href: enquiryHref("architecture") },
       items: [
-        { title: "Site & Brief Review", image: "/images/services/architectural-design/included/Mask group.webp" },
-        { title: "Building Concepts", image: "/images/services/architectural-design/included/Mask group-1.webp" },
-        { title: "Spatial Planning", image: "/images/services/architectural-design/included/Mask group-2.webp" },
-        { title: "Facade & Exterior Design", image: "/images/services/architectural-design/included/Mask group-3.webp" },
-        { title: "Rooftop & Outdoor Design", image: "/images/services/architectural-design/included/Mask group-4.webp" },
-        { title: "Architectural Visualisation", image: "/images/services/architectural-design/included/Mask group-5.webp" },
+        { title: "Site & Brief Review", image: "/images/services/architectural-design/included/Mask group.webp", alt: "Site review for architectural design — cleared sandy plot beside a new road and river, with the city skyline beyond" },
+        { title: "Building Concepts", image: "/images/services/architectural-design/included/Mask group-1.webp", alt: "Architectural building concept — slim residential tower with offset planter balconies, a street lamp and a wet road" },
+        { title: "Spatial Planning", image: "/images/services/architectural-design/included/Mask group-2.webp", alt: "Spatial planning drawings for architectural design — exploded floor stack, typical floor plan, site plan and section" },
+        { title: "Facade & Exterior Design", image: "/images/services/architectural-design/included/Mask group-3.webp", alt: "Façade and exterior design for PTI Skyline — night view of black-framed glazing, planted ledges and the lit entrance" },
+        { title: "Rooftop & Outdoor Design", image: "/images/services/architectural-design/included/Mask group-4.webp", alt: "Rooftop and outdoor design — timber deck with a raised tree planter, rattan chairs and a dining set behind glass railings" },
+        { title: "Architectural Visualisation", image: "/images/services/architectural-design/included/Mask group-5.webp", alt: "Architectural visualisation of PTI Skyline — full tower lit at dusk under heavy cloud, with cars on the street below" },
       ],
     },
     approach: {
@@ -210,6 +233,7 @@ export const serviceDetails = {
       cta: { label: "Discuss Your Project", href: enquiryHref("architecture") },
       projectsLink: { label: "See Our Projects", href: "/projects" },
       image: "/images/services/architectural-design/our approach.webp",
+      imageAlt: "Architectural design approach — PTI Skyline lower floors at night, glazed commercial levels and planted bays among palms",
       steps: [
         {
           title: "Understand",
@@ -273,10 +297,10 @@ export const serviceDetails = {
     audience: {
       label: "Ideal For",
       slides: [
-        { audience: "Homeowners Planning a Build", image: "/images/services/architectural-design/scroll-image/design highlights image.webp" },
-        { audience: "Commercial Property Owners", image: "/images/services/architectural-design/scroll-image/design highlights image-1.webp" },
-        { audience: "Mixed-Use Developers", image: "/images/services/architectural-design/scroll-image/design highlights image-2.webp" },
-        { audience: "Owners Updating Exteriors", image: "/images/services/architectural-design/scroll-image/design highlights image-3.webp" },
+        { audience: "Homeowners Planning a Build", image: "/images/services/architectural-design/scroll-image/design highlights image.webp", alt: "Architectural design for homeowners planning a build — slender planted apartment building on a walled street at dusk" },
+        { audience: "Commercial Property Owners", image: "/images/services/architectural-design/scroll-image/design highlights image-1.webp", alt: "Commercial building design — PTI Skyline glazed shopfronts lit at night, planted bays above and a cyclist on the street" },
+        { audience: "Mixed-Use Developers", image: "/images/services/architectural-design/scroll-image/design highlights image-2.webp", alt: "Mixed-use architectural design — PTI Skyline from above at night, rooftop pool and terraces beside a light-trailed road" },
+        { audience: "Owners Updating Exteriors", image: "/images/services/architectural-design/scroll-image/design highlights image-3.webp", alt: "Exterior architectural design for building owners — slim tower with dark fin-framed façade, timber balconies and greenery" },
       ],
     },
     faq: {
@@ -337,6 +361,18 @@ export const serviceDetails = {
         "/images/services/custom-furniture/carousel/Mask group-9.webp",
 
       ],
+      stripImageAlts: [
+        "Custom lounge chairs at Taqwaa Residence, Dhaka — cane-sided armchairs on a round rug beside a lit floating timber staircase",
+        "Taqwaa Residence living room with bespoke furniture — linen daybed, tub chair, storage coffee table and slatted divider",
+        "Custom-made dressing table — white drawer pedestal, dark marble top and brass leg beneath a round gold-framed mirror",
+        "Bespoke marble-effect coffee table with open timber shelving — set before a grey sofa and a book-matched marble wall",
+        "Custom furniture for a denim showroom lounge — patchwork armchair, organic timber coffee table and a digital display stand",
+        "Built-in black fluted wardrobe with lit open shelving — compact study desk, green swivel chair and black pendant lamp",
+        "Custom TV wall unit at Taqwaa Residence — backlit timber panels framed by cream and olive cabinets above a low media console",
+        "Bedroom joinery with arched wall mouldings — floating timber bedside drawers, wall-hung desk and plum velvet bedding",
+        "Bespoke curved sofa in taupe upholstery — round dark coffee table, lit shelving niche and a fluted wall panel with LED strip",
+        "Custom sideboard with fluted doors and rounded ends — matt white cabinet, dark top and brass-tipped legs beneath abstract art",
+      ],
       about:
         "Jam Space designs and builds freestanding furniture, cabinetry and built-in storage. We consider what each piece needs to do, how it fits the room and how it will be made. Production and installation are separately commissioned, with scope, quotation and timeline agreed before work begins.",
     },
@@ -345,12 +381,12 @@ export const serviceDetails = {
         "Commission a standalone piece or a coordinated set. We agree on the design deliverables before work begins.",
       cta: { label: "Start a Project", href: enquiryHref("furniture") },
       items: [
-        { title: "Bespoke Freestanding Furniture", image: "/images/services/custom-furniture/included/Mask group.webp" },
-        { title: "Wardrobes & Fitted Storage", image: "/images/services/custom-furniture/included/Mask group-1.webp" },
-        { title: "Kitchen Cabinetry", image: "/images/services/custom-furniture/included/Mask group-2.webp", },
-        { title: "Shelving & Display Units", image: "/images/services/custom-furniture/included/Mask group-3.webp" },
-        { title: "Materials & Hardware", image: "/images/services/custom-furniture/included/Mask group-4.webp" },
-        { title: "Furniture Drawings & Detailing", image: "/images/services/custom-furniture/included/Mask group-5.webp" },
+        { title: "Bespoke Freestanding Furniture", image: "/images/services/custom-furniture/included/Mask group.webp", alt: "Bespoke freestanding furniture in a Dhaka living room — cream modular sofa, tan leather sofa and layered marble coffee tables" },
+        { title: "Wardrobes & Fitted Storage", image: "/images/services/custom-furniture/included/Mask group-1.webp", alt: "Fitted dressing unit with built-in storage — sage-green floating vanity, arched mirror and glass-fronted tall cabinet" },
+        { title: "Kitchen Cabinetry", image: "/images/services/custom-furniture/included/Mask group-2.webp", alt: "Custom kitchen cabinetry at Taqwaa Residence — matt black units, marble-top island with stools and black cone pendants" },
+        { title: "Shelving & Display Units", image: "/images/services/custom-furniture/included/Mask group-3.webp", alt: "Built-in display unit at Blue Horizon — lit niches with framed uniforms above walnut cabinets and glass-fronted shelving" },
+        { title: "Materials & Hardware", image: "/images/services/custom-furniture/included/Mask group-4.webp", alt: "Furniture materials and hardware samples — fanned grooved panels in walnut, charcoal, stone and green marble on a pivot" },
+        { title: "Furniture Drawings & Detailing", image: "/images/services/custom-furniture/included/Mask group-5.webp", alt: "Exploded detailing drawing of a custom coffee table — marble-effect panels, timber dividers, brass-framed glass, fittings" },
       ],
     },
     approach: {
@@ -359,6 +395,7 @@ export const serviceDetails = {
       cta: { label: "Discuss Your Project", href: enquiryHref("furniture") },
       projectsLink: { label: "See Our Projects", href: "/projects" },
       image: "/images/services/custom-furniture/our approach.webp",
+      imageAlt: "Overhead view of a living room with custom-made furniture — cream modular sofa, tan leather sofa, layered coffee tables",
       steps: [
         {
           title: "Understand",
@@ -421,10 +458,10 @@ export const serviceDetails = {
       label: "Ideal For",
       // Two residential, two commercial.
       slides: [
-        { audience: "Homeowners Planning Built-Ins", image: "/images/services/custom-furniture/scroll-image/design highlights image.webp" },
-        { audience: "Renters Who Need Movable Furniture", image: "/images/services/custom-furniture/scroll-image/design highlights image-1.webp" },
-        { audience: "Workplaces Planning Storage", image: "/images/services/custom-furniture/scroll-image/design highlights image-2.webp" },
-        { audience: "Retailers Planning Displays", image: "/images/services/custom-furniture/scroll-image/design highlights image-3.webp" },
+        { audience: "Homeowners Planning Built-Ins", image: "/images/services/custom-furniture/scroll-image/design highlights image.webp", alt: "Homeowner's living room with built-in wall panelling — stone-effect slabs and olive inlays behind a cream sectional sofa" },
+        { audience: "Renters Who Need Movable Furniture", image: "/images/services/custom-furniture/scroll-image/design highlights image-1.webp", alt: "Freestanding timber shelving that can move with renters — chain-hung live-edge shelves with folded denim and fabrics" },
+        { audience: "Workplaces Planning Storage", image: "/images/services/custom-furniture/scroll-image/design highlights image-2.webp", alt: "Bespoke garment storage at Eleni bridal boutique — arched timber wardrobes, tufted sofa and round ottoman under a chandelier" },
+        { audience: "Retailers Planning Displays", image: "/images/services/custom-furniture/scroll-image/design highlights image-3.webp", alt: "Custom product display units in the FOTILE kitchen showroom — oak-clad towers with built-in ovens and a slatted island" },
       ],
     },
     faq: {
@@ -483,6 +520,18 @@ export const serviceDetails = {
         "/images/services/consultancy/carousel/Mask group-8.webp",
         "/images/services/consultancy/carousel/Mask group-9.webp",
       ],
+      stripImageAlts: [
+        "Casa Zaheen bedroom visualisation — chevron wall panels with brass inlay, tufted bench, grey bedding and a swivel desk chair",
+        "3D visualisation of the Taqwaa Residence living room — curved cream sofa, daybed and slatted timber bar divider",
+        "Interior design visualisation of a formal lounge — beige sofas and round armchairs beneath a ring chandelier and gold drapes",
+        "Blue Horizon bedroom concept visualised in 3D — white slatted panels, abstract art above the bed and a soft leather pouf",
+        "Commercial lounge concept rendered in 3D — orange arched bookshelf, pink accents, colourful ceiling discs and bar stools",
+        "Dining room visualisation for Taqwaa Residence — long marble table, grey upholstered chairs and a crystal chandelier",
+        "Living room design consultation render — globe chandelier, built-in walnut shelving, cream sectional and tan leather sofa",
+        "Kitchen layout visualisation — timber breakfast peninsula with marble top and two stools, black pendant and oven column",
+        "Sitting room 3D render — gold and sheer drapes, curved bouclé armchair, beige sofa and round walnut coffee table",
+        "Green Hub Co-Working Space visualisation — long oak desks, teal mesh task chairs and linear pendants by an orange wall",
+      ],
       about:
         "Jam Space helps homeowners and businesses assess design options before committing to a direction. Commission advice, space planning or visualisation for a specific brief. We agree whether you need a written summary, 2D drawings, 3D visuals or a combination.",
     },
@@ -491,12 +540,12 @@ export const serviceDetails = {
         "Choose the support you need, from an initial consultation to drawings and visuals for a defined brief.",
       cta: { label: "Start a Project", href: enquiryHref("consultancy-visualisation") },
       items: [
-        { title: "Design Consultation", image: "/images/services/consultancy/included/Mask group.webp", },
-        { title: "Concept Development", image: "/images/services/consultancy/included/Mask group-1.webp" },
-        { title: "Space Planning", image: "/images/services/consultancy/included/Mask group-2.webp" },
-        { title: "Material & Finish Guidance", image: "/images/services/consultancy/included/Mask group-3.webp" },
-        { title: "2D Design Drawings", image: "/images/services/consultancy/included/Mask group-4.webp" },
-        { title: "3D Visualisation", image: "/images/services/consultancy/included/Mask group-5.webp" },
+        { title: "Design Consultation", image: "/images/services/consultancy/included/Mask group.webp", alt: "Jam Space design consultation in Dhaka — hands reviewing a printed floor plan beside an interior design brochure" },
+        { title: "Concept Development", image: "/images/services/consultancy/included/Mask group-1.webp", alt: "Concept development at the design desk — CAD floor plans on screen, tablet sketch mark-ups and a residential façade render" },
+        { title: "Space Planning", image: "/images/services/consultancy/included/Mask group-2.webp", alt: "Space planning diagram of an apartment — colour-coded bedroom, living, dining, kitchen and veranda zones in a 3D floor plan" },
+        { title: "Material & Finish Guidance", image: "/images/services/consultancy/included/Mask group-3.webp", alt: "2D design drawing of a residential typical floor — two mirrored apartment layouts around a central lift and stair core" },
+        { title: "2D Design Drawings", image: "/images/services/consultancy/included/Mask group-4.webp", alt: "Material and finish guidance samples — fanned grooved swatches in walnut, dark oak, grey stone and green marble finishes" },
+        { title: "3D Visualisation", image: "/images/services/consultancy/included/Mask group-5.webp", alt: "3D visualisation of a kitchen appliance showroom — oak display towers with built-in ovens, black cooktops and hoods" },
       ],
     },
     approach: {
@@ -505,6 +554,7 @@ export const serviceDetails = {
       cta: { label: "Discuss Your Project", href: enquiryHref("consultancy-visualisation") },
       projectsLink: { label: "See Our Projects", href: "/projects" },
       image: "/images/services/consultancy/our approach.webp",
+      imageAlt: "Office interior consultancy concept — low timber stage, yellow brand panels and arch, black task chairs and potted plants",
       steps: [
         {
           title: "Understand",
@@ -562,10 +612,10 @@ export const serviceDetails = {
       label: "Ideal For",
       // Two residential, two commercial.
       slides: [
-        { audience: "Homeowners Weighing Layouts", image: "/images/services/consultancy/scroll-image/design highlights image.webp" },
-        { audience: "Businesses Planning a Space", image: "/images/services/consultancy/scroll-image/design highlights image-1.webp" },
-        { audience: "Owners Reviewing a Concept", image: "/images/services/consultancy/scroll-image/design highlights image-2.webp" },
-        { audience: "Teams Needing 3D Visuals", image: "/images/services/consultancy/scroll-image/design highlights image-3.webp" },
+        { audience: "Homeowners Weighing Layouts", image: "/images/services/consultancy/scroll-image/design highlights image.webp", alt: "Bedroom layout option for homeowners — tall channel-tufted headboard, floating lit bedside tables and a built-in desk" },
+        { audience: "Businesses Planning a Space", image: "/images/services/consultancy/scroll-image/design highlights image-1.webp", alt: "Open-plan office planned for a business at Green Hub — oak bench desks, teal chairs and green-grey checked carpet" },
+        { audience: "Owners Reviewing a Concept", image: "/images/services/consultancy/scroll-image/design highlights image-2.webp", alt: "Living room concept for owners to review — book-matched marble wall, grey sofa, marble coffee table and linen daybed" },
+        { audience: "Teams Needing 3D Visuals", image: "/images/services/consultancy/scroll-image/design highlights image-3.webp", alt: "3D visual of Eleni bridal boutique — carved timber arches, garment rails, chandeliers and grey armchairs on a patterned rug" },
       ],
     },
     faq: {

@@ -89,7 +89,7 @@ export function AboutJourney() {
         <div className="journey-photo absolute inset-0">
           <Image
             src="/images/projects-bg-01.webp"
-            alt="A Jam Space project in progress"
+            alt="Lounge interior design in soft focus — cream sofas, walnut drum table, ring chandelier and textured feature wall"
             fill
             sizes="100vw"
             className="object-cover"
@@ -167,7 +167,7 @@ export function AboutJourney() {
                 src="/JAM-v.svg"
                 width={478}
                 height={143}
-                alt="logo"
+                alt=""
               />
             </div>
 

@@ -186,7 +186,7 @@ export function Services() {
                     <div className="relative min-h-auto md:min-h-105 w-full overflow-hidden md:min-h-130">
                       <Image
                         src={service.image}
-                        alt={service.heading ?? service.title}
+                        alt={service.imageAlt ?? service.heading ?? service.title}
                         fill
                         sizes="100vw"
                         className="object-cover"

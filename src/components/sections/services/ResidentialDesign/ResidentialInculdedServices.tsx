@@ -25,6 +25,8 @@ export default function ResidentialIncludedServices({
         image: item.image,
     }));
     const [activeImage, setActiveImage] = useState(services[0]?.image ?? "");
+    const activeItem = content.items.find((item) => item.image === activeImage);
+    const activeAlt = activeItem ? activeItem.alt ?? activeItem.title : "";
     const itemRefs = useRef<Map<string, HTMLLIElement>>(new Map());
 
     const getAccentColor = () => {
@@ -90,7 +92,7 @@ export default function ResidentialIncludedServices({
                         {activeImage && (
                             <Image
                                 src={activeImage}
-                                alt="Service"
+                                alt={activeAlt}
                                 fill
                                 className="object-cover transition-opacity duration-500"
                             />
@@ -104,7 +106,7 @@ export default function ResidentialIncludedServices({
                         src="/JAM-Black.svg"
                         width={100}
                         height={334}
-                        alt="Service Icon"
+                        alt=""
                         className="h-12 w-12 md:h-83.5 md:w-25"
                     />
                 </div>
@@ -114,7 +116,7 @@ export default function ResidentialIncludedServices({
                         src="/jam-footer-icon.svg"
                         width={334}
                         height={100}
-                        alt="Service Icon"
+                        alt=""
                         className="h-25 w-83.5"
                     />
                 </div>

@@ -18,6 +18,7 @@ export const designSession = {
   ],
   excluded: ["Custom layouts", "Custom drawings"],
   image: "/images/bedroom.webp",
+  imageAlt: "Master bedroom design — quilted headboard wall, charcoal accent wall with abstract art and polished marble floors",
   ctaTitle: "What would you like to discuss?",
   ctaText:
     "Choose an available date and time. All times are shown in Bangladesh Standard Time (UTC+6).",

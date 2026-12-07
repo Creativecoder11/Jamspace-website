@@ -149,7 +149,7 @@ export function BookSession({
             <div className="relative aspect-600/340 w-full overflow-hidden">
               <Image
                 src={designSession.image}
-                alt="Bedroom interior designed by Jam Space"
+                alt={designSession.imageAlt}
                 fill
                 sizes="(min-width: 768px) 60vw, 100vw"
                 className="object-cover"

@@ -181,7 +181,7 @@ export function AboutStoryBento() {
             <div className="relative h-90 md:h-120 overflow-hidden">
               <Image
                 src="/images/hero-image-01.webp"
-                alt="Jam Space Interior"
+                alt="Contemporary bedroom interior — channel-tufted headboard wall, floating lit nightstands and twin glass pendants"
                 fill
                 sizes="(max-width: 768px) 100vw, 50vw"
                 className="object-cover"
@@ -259,7 +259,7 @@ export function AboutStoryBento() {
               <div className="relative h-90 md:h-120 overflow-hidden">
                 <Image
                   src="/images/about-bento-thum.webp"
-                  alt="Bedroom interior — behind the scenes of a Jam Space project"
+                  alt="Behind-the-scenes video cover — lit breakfast counter, black bar stools and a slatted wood shelf screen"
                   fill
                   sizes="25vw"
                   className="object-cover"
@@ -308,7 +308,7 @@ export function AboutStoryBento() {
                     src="/icons/play.png"
                     width={140}
                     height={140}
-                    alt="Play video icon"
+                    alt=""
                     className="relative z-10"
                   />
                 </button>

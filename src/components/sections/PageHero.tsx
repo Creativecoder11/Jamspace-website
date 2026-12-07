@@ -8,9 +8,12 @@ import { gsap } from "@/lib/animations/gsap";
 export function PageHero({
   eyebrow,
   image,
+  imageAlt = "",
 }: {
   eyebrow: string;
   image: string;
+  /** Describes the banner image; leave empty only if it is purely decorative. */
+  imageAlt?: string;
 }) {
   const containerRef = useRef<HTMLElement>(null);
 
@@ -68,7 +71,7 @@ export function PageHero({
         <div className="page-hero-banner relative w-full overflow-hidden h-40 md:h-90">
           <Image
             src={image}
-            alt=""
+            alt={imageAlt}
             fill
             priority
             sizes="(min-width: 1340px) 1340px, 100vw"

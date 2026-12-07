@@ -12,6 +12,7 @@ export const testimonials: Testimonial[] = [
     name: "Major Serajus Salekin",
     role: "Homeowner, Jolshiri Abashan, Dhaka",
     image: "/images/testimonial-01.webp",
+    imageAlt: "Taqwaa Residence living room in Jolshiri — beige modular sofa, abstract wall art and a slatted timber divider",
   },
   {
     quote:
@@ -19,6 +20,7 @@ export const testimonials: Testimonial[] = [
     name: "Md. Abdus Sabur Khan",
     role: "Homeowner, Jolshiri Abashan, Dhaka",
     image: "/images/testimonial-02.webp",
+    imageAlt: "Casa Zaheen bedroom in Jolshiri — walnut-framed bed, backlit wall panels and a glimpse of the walk-in wardrobe",
   },
   {
     quote:
@@ -26,6 +28,7 @@ export const testimonials: Testimonial[] = [
     name: "Najmus Shakib Sunny",
     role: "Owner, ELENI, Banani, Dhaka",
     image: "/images/testimonial-03.webp",
+    imageAlt: "ELENI boutique in Banani — carved timber shopfit, brass chandelier and rails of ivory garments around a slatted counter",
   },
   {
     quote:
@@ -33,5 +36,6 @@ export const testimonials: Testimonial[] = [
     name: "Zarif F. Rahman",
     role: "Owner, Greenhub Workspace, Dhanmondi, Dhaka",
     image: "/images/testimonial-04.webp",
+    imageAlt: "Greenhub Workspace in Dhanmondi — co-working desks, teal mesh chairs, green carpet tiles and colourful ottomans",
   },
 ];

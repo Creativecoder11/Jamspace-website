@@ -16,7 +16,7 @@ export default function ContactPage() {
   return (
     <>
       <JsonLd data={breadcrumbJsonLd([{ name: "Contact Us", path: "/contact" }])} />
-      <PageHero eyebrow="Contact" image="/images/about-strip-03.webp" />
+      <PageHero eyebrow="Contact" image="/images/about-strip-03.webp" imageAlt="Galley kitchen designed by Jam Space — white cabinetry, grey stone surfaces, under-cabinet lighting and a gas hob" />
       <ContactForm />
 
       <div id="faq" className="scroll-mt-8 md:scroll-mt-0">

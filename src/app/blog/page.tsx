@@ -17,7 +17,7 @@ export default function BlogPage() {
           <JsonLd data={breadcrumbJsonLd([{ name: "Blog", path: "/blog" }])} />
             <PageHero
                 eyebrow="Blog"
-                image="/images/blog-image-1.webp"
+                image="/images/blog-image-1.webp" imageAlt="Interior design inspiration — moulded-panel living room with a white sectional sofa, halo pendant and chrome sphere lamp"
             />
 
             <BlogsGrid />

@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function PrivacyPolicyPage() {
   return (
     <>
-      <PageHero eyebrow="Legal & Privacy" image="/images/about-strip-03.webp" />
+      <PageHero eyebrow="Legal & Privacy" image="/images/about-strip-03.webp" imageAlt="Galley kitchen designed by Jam Space — white cabinetry, grey stone surfaces, under-cabinet lighting and a gas hob" />
       <section className="py-16 md:py-24">
         <Container className="max-w-3xl">
           <h1 className="text-3xl font-medium md:text-5xl">Privacy Policy</h1>

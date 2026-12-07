@@ -18,7 +18,7 @@ export default function ServicesPage() {
       <JsonLd data={breadcrumbJsonLd([{ name: "Services", path: "/services" }])} />
       <PageHero
         eyebrow="Services"
-        image="/images/services-residential-01.webp"
+        image="/images/services-residential-01.webp" imageAlt="Residential interior design service — bedroom vanity with round backlit mirror, low TV console and cove lighting"
       />
       <ServicesSection />
     </>

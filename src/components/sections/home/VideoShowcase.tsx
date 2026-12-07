@@ -72,7 +72,7 @@ export function VideoShowcase() {
       >
         <Image
           src="/images/video-bg.webp"
-          alt="Bedroom interior — behind the scenes of a Jam Space project"
+          alt="Jam Space video still — 'We Are Ready to Build Your Space' over a styled sofa set on a magenta backdrop"
           fill
           sizes="100vw"
           className="object-cover"

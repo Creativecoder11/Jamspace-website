@@ -18,7 +18,7 @@ export default function ProjectsPage() {
       <JsonLd data={breadcrumbJsonLd([{ name: "Projects", path: "/projects" }])} />
       <PageHero
         eyebrow="Projects"
-        image="/images/projects-thumb-01.webp"
+        image="/images/projects-thumb-01.webp" imageAlt="Residential interior design project — lounge with cream sofas, ochre textured feature wall and landscape artwork"
       />
 
       <Suspense fallback={<div className="min-h-[400px]" />}>

@@ -17,7 +17,7 @@ export default function ResidentailApproach({
       {/* Background Image */}
       <Image
         src={content.image}
-        alt={`${serviceName} approach`}
+        alt={content.imageAlt ?? `${serviceName} approach`}
         fill
         className="object-cover"
         priority

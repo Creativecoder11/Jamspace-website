@@ -18,7 +18,7 @@ export function BlogCard({
       <div className="absolute inset-0 overflow-hidden">
         <Image
           src={post.image}
-          alt={post.title}
+          alt={post.imageAlt ?? post.title}
           fill
           priority={priority}
           sizes="(min-width: 768px) 33vw, 100vw"

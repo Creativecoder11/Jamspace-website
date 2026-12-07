@@ -30,6 +30,8 @@ export interface Service {
   description?: string;
   shortdescription?: string;
   image?: string;
+  /** Alt text for `image`; falls back to the heading/title. */
+  imageAlt?: string;
   subServices?: SubService[];
 }
 
@@ -92,6 +94,8 @@ export interface Project {
 }
 
 export interface ProjectImageAlts {
+  /** Listing/card image (`image`) used on Home, Projects and service pages. */
+  card?: string;
   hero?: string;
   /** Same order as `bentoImages` (8 entries). */
   bento?: string[];
@@ -108,6 +112,8 @@ export interface Testimonial {
   name: string;
   role: string;
   image: string;
+  /** Describes the project photo shown with the quote (no personal names). */
+  imageAlt?: string;
 }
 
 export interface BlogPost {
@@ -117,12 +123,17 @@ export interface BlogPost {
   excerpt: string;
   date: string;
   image: string;
+  /** Alt text for the card `image`; falls back to the title. */
+  imageAlt?: string;
   heroImage?: string;
+  /** Alt text for the article hero; falls back to `imageAlt`, then the title. */
+  heroImageAlt?: string;
 
   author: string;
   readTime: string;
   overview: string;
   overviewImage: string;
+  overviewImageAlt?: string;
 
   mainContent: string;
 
@@ -135,6 +146,8 @@ export interface BlogPost {
     heading: string;
     content: string;
     image: string;
+    /** Falls back to the section heading. */
+    imageAlt?: string;
     reverse?: boolean;
   }[];
 }
@@ -176,12 +189,14 @@ export interface ServiceDetailContent {
     intro: string;
     cta: ServiceLink;
     stripImages: string[];
+    /** Alt text for each strip image, same order as `stripImages`. */
+    stripImageAlts?: string[];
     about: string;
   };
   included: {
     intro: string;
     cta: ServiceLink;
-    items: { title: string; image: string }[];
+    items: { title: string; image: string; alt?: string }[];
   };
   approach: {
     intro: string;
@@ -189,6 +204,7 @@ export interface ServiceDetailContent {
     /** Text link shown beside the steps. */
     projectsLink: ServiceLink;
     image: string;
+    imageAlt?: string;
     steps: { title: string; description: string }[];
   };
   relatedProjects: {
@@ -212,7 +228,7 @@ export interface ServiceDetailContent {
   audience: {
     /** Badge shown above each slide title, e.g. "Ideal For". */
     label: string;
-    slides: { audience: string; image: string }[];
+    slides: { audience: string; image: string; alt?: string }[];
   };
   faq: {
     intro: string;

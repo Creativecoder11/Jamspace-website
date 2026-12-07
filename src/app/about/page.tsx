@@ -24,7 +24,7 @@ export default function AboutPage() {
       <JsonLd data={breadcrumbJsonLd([{ name: "About Us", path: "/about" }])} />
       <PageHero
         eyebrow="About"
-        image="/images/about-strip-05.webp"
+        image="/images/about-strip-05.webp" imageAlt="Jam Space interior design — calm bedroom with backlit wall panels, walnut wardrobe doors and a cream accent chair"
       />
       <DesignPhilosophySection />
       <AboutStoryBento />

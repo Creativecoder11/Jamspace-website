@@ -87,7 +87,7 @@ export default function BlogContent({ post }: { post: BlogPost }) {
                             <div className="relative w-full aspect-[4/3] overflow-hidden">
                                 <Image
                                     src={section.image}
-                                    alt={section.heading}
+                                    alt={section.imageAlt ?? section.heading}
                                     fill
                                     className="object-cover transition-transform duration-700 hover:scale-105"
                                 />

@@ -54,7 +54,7 @@ export default function BlogHeroBanner({ post }: { post: BlogPost }) {
                         src={post.heroImage || post.image}
                         width={1600}
                         height={900}
-                        alt={post.title}
+                        alt={(post.heroImage ? post.heroImageAlt : post.imageAlt) ?? post.title}
                         className="w-full h-90 md:h-175 object-cover"
                     />
                     <div className="absolute inset-0 bg-black/10" />

@@ -133,7 +133,7 @@ export function Testimonials() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={card.image}
-                  alt=""
+                  alt={card.imageAlt ?? ""}
                   className="h-full w-full object-cover"
                 />
               </div>
@@ -143,7 +143,7 @@ export function Testimonials() {
                   src="/icons/quote.svg"
                   width={28}
                   height={28}
-                  alt="Quote"
+                  alt=""
                 />
 
                 <p className="mt-3 md:mt-6 text-lg text-muted md:text-2xl">

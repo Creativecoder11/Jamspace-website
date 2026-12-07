@@ -173,7 +173,7 @@ export function Projects() {
           >
             <Image
               src={p.image}
-              alt={`${p.name} — ${p.location}`}
+              alt={p.imageAlts?.card ?? `${p.name} — ${p.location}`}
               fill
               sizes="100vw"
               priority={i === 0}
@@ -230,7 +230,7 @@ export function Projects() {
             <div className="relative mt-4 h-[220px] md:h-[280px] w-full overflow-hidden rounded-lg">
               <Image
                 src={project.image}
-                alt={project.name}
+                alt={project.imageAlts?.card ?? project.name}
                 fill
                 // sizes="400px"
                 className="object-cover"

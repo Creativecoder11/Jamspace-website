@@ -11,6 +11,7 @@ interface SlideItem {
   index: string;
   audience: string;
   image: string;
+  alt?: string;
 }
 
 /** Desktop pin/scrub timing — improved UX */
@@ -322,7 +323,7 @@ export default function ResidentialServicesSlider({
             >
               <Image
                 src={slide.image}
-                alt={`${serviceName} ideal for ${slide.audience.replace(/\.$/, "")}`}
+                alt={slide.alt ?? `${serviceName} ideal for ${slide.audience.replace(/\.$/, "")}`}
                 fill
                 sizes="100vw"
                 priority={index === 0}
@@ -360,7 +361,7 @@ export default function ResidentialServicesSlider({
           >
             <Image
               src={slide.image}
-              alt={`${serviceName} ideal for ${slide.audience.replace(/\.$/, "")}`}
+              alt={slide.alt ?? `${serviceName} ideal for ${slide.audience.replace(/\.$/, "")}`}
               fill
               sizes="88vw"
               priority={index === 0}

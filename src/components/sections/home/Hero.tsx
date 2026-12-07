@@ -99,7 +99,7 @@ export function Hero() {
     <section ref={containerRef} onMouseEnter={() => setIsHovered(true)} onMouseLeave={() => setIsHovered(false)} className="relative h-[100vh] min-h-[700px] mx-auto overflow-x-hidden overflow-y-hidden">
       <div ref={imageRef} className="absolute inset-0 overflow-x-hidden overflow-y-hidden">
         <div ref={imageCrossfadeRef} className="absolute inset-0">
-          <Image src={activeSlide.heroImage} alt={`${activeSlide.name} — ${activeSlide.category} by Jam Space`} fill priority sizes="100vw" className="object-cover" />
+          <Image src={activeSlide.heroImage} alt={activeSlide.imageAlts?.hero ?? `${activeSlide.name} — ${activeSlide.category} by Jam Space`} fill priority sizes="100vw" className="object-cover" />
         </div>
         <div className="absolute inset-0 bg-gradient-to-t from-black/100 via-black/50 to-transparent" />
       </div>
@@ -124,7 +124,7 @@ export function Hero() {
             </div>
 
             <div className="hidden md:flex flex-col justify-end items-end border-r border-l pr-5 pl-20 pb-5 border-white/40 h-[400px]">
-              <Image src="/JAM.svg" alt="JAM" width={100} height={700} className="w-[100px] h-[700px]" />
+              <Image src="/JAM.svg" alt="" width={100} height={700} className="w-[100px] h-[700px]" />
             </div>
 
             <div className="flex w-full md:w-auto px-4 md:px-0 flex-col pb-10 gap-4">
@@ -153,7 +153,7 @@ export function Hero() {
                         <p className="mt-1 text-[11px] uppercase tracking-wide text-white/70">{card.category}</p>
                       </div>
                       <div className="relative mt-3 flex-1 overflow-hidden rounded-sm">
-                        <Image src={card.image} alt={`${card.name} — ${card.location}`} fill sizes="220px" className="object-cover" />
+                        <Image src={card.image} alt={card.imageAlts?.card ?? `${card.name} — ${card.location}`} fill sizes="220px" className="object-cover" />
                         <Link
                           href={`/projects/${card.slug}`}
                           target="_blank"

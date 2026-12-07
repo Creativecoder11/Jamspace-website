@@ -23,7 +23,7 @@ export default async function PackagesPage({
   return (
     <>
       <JsonLd data={breadcrumbJsonLd([{ name: "Packages", path: "/packages" }])} />
-      <PageHero eyebrow="Packages" image="/images/hero 1.webp" />
+      <PageHero eyebrow="Packages" image="/images/hero 1.webp" imageAlt="Interior design package — warm-lit bedroom with taupe upholstered bed, loop pendant lights and floating nightstands" />
       <BookSession autoOpen={book === "session"} />
       <PackageCards />
       <Faq />

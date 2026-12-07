@@ -54,11 +54,30 @@ export const projects: Project[] = [
     ],
 
     highlightSlides: [
-      { index: "01", audience: "Bold Colour Palette.", image: "/images/projects/taqwaa/slider1.webp" },
-      { index: "02", audience: "Material Contrast.", image: "/images/projects/taqwaa/slider2.webp" },
-      { index: "03", audience: "Statement Elements.", image: "/images/projects/taqwaa/slider3.webp" },
-      { index: "04", audience: "Bespoke Detailing.", image: "/images/projects/taqwaa/slider4.webp" },
-    ]
+      { index: "01", audience: "Bold Colour Palette.", image: "/images/projects/taqwaa/slider1.webp", alt: "Taqwaa Residence living room — bold sage green panels break up cream wall units around a backlit timber TV wall" },
+      { index: "02", audience: "Material Contrast.", image: "/images/projects/taqwaa/slider2.webp", alt: "Taqwaa Residence open kitchen — matt charcoal units contrast with white marble worktops and a warm-lit textured splashback" },
+      { index: "03", audience: "Statement Elements.", image: "/images/projects/taqwaa/slider3.webp", alt: "Taqwaa Residence master suite — large abstract artwork on a dark textured feature wall, opposite a tufted headboard wall" },
+      { index: "04", audience: "Bespoke Detailing.", image: "/images/projects/taqwaa/slider4.webp", alt: "Taqwaa Residence family room — bespoke walnut TV wall with a glass-fronted display cabinet and a slim brass shelving unit" },
+    ],
+
+    imageAlts: {
+      card: "Taqwaa Residence living room in Jolshiri, Dhaka — beige modular sofa, abstract art prints and a timber slatted screen",
+      hero: "Taqwaa Residence triplex living room, Jolshiri, Dhaka — curved sectional sofa, slatted timber partition and tall glazing",
+      bento: [
+        "Taqwaa Residence family lounge — brass globe chandelier above cream and taupe sofas, walnut shelving and a round timber table",
+        "Taqwaa Residence master bedroom — floor-to-ceiling tufted headboard wall, backlit fluted panels and floating bedside tables",
+        "Taqwaa Residence sitting room — bouclé armchairs, bronze drapes, a travertine arch niche and a ring pendant overhead",
+        "Taqwaa Residence lounge detail — curved cream sofa beneath spotlit abstract prints on a taupe feature wall",
+        "Taqwaa Residence coffee bar — leather bar stools at a backlit counter with slatted timber shelving and sheer curtains",
+        "Taqwaa Residence kitchen — white marble island with cream stools, timber-clad pantry wall and backlit glass wall cabinets",
+        "Taqwaa Residence dining room — long marble table, grey upholstered chairs and a rectangular crystal chandelier",
+        "Taqwaa Residence stair hall — floating timber staircase with lit treads above two cream lounge chairs and ring pendants",
+      ],
+      before: "Taqwaa Residence kitchen before renovation — bare plastered walls, exposed wiring, a rough island and empty cabinet carcasses",
+      after: "Taqwaa Residence kitchen after renovation — finished charcoal cabinetry, black cone pendants and a softly lit marble island",
+      challengesMain: "Taqwaa Residence rooftop terrace — swimming pool edged by timber steps and black planters, with city views at sunset",
+      challengesBottom: "Taqwaa Residence bathroom niche — twin black towel warmers on a concrete wall above a floating shelf, framed by walnut units",
+    },
   },
 
   {
@@ -112,11 +131,30 @@ export const projects: Project[] = [
     ],
 
     highlightSlides: [
-      { index: "01", audience: "Elegant Wall Mouldings.", image: "/images/projects/zaheen/slider1.webp" },
-      { index: "02", audience: "Symmetrical Space Planning.", image: "/images/projects/zaheen/slider2.webp" },
-      { index: "03", audience: "Luxury Material Palette.", image: "/images/projects/zaheen/slider3.webp" },
-      { index: "04", audience: "Statement Lighting.", image: "/images/projects/zaheen/slider4.webp" },
-    ]
+      { index: "01", audience: "Elegant Wall Mouldings.", image: "/images/projects/zaheen/slider1.webp", alt: "Casa Zaheen formal lounge — classic wall mouldings frame a gallery of prints and brass sconces above a gilded damask sofa" },
+      { index: "02", audience: "Symmetrical Space Planning.", image: "/images/projects/zaheen/slider2.webp", alt: "Casa Zaheen guest bedroom — bed centred between matching nightstands and lamps against symmetrical backlit wall panels" },
+      { index: "03", audience: "Luxury Material Palette.", image: "/images/projects/zaheen/slider3.webp", alt: "Casa Zaheen drawing room — damask upholstery with gilt frames, velvet drapes over sheers and polished marble flooring" },
+      { index: "04", audience: "Statement Lighting.", image: "/images/projects/zaheen/slider4.webp", alt: "Casa Zaheen foyer — a tall backlit stone capsule light glows beside textured artwork, an upholstered bench and a slatted door" },
+    ],
+
+    imageAlts: {
+      card: "Casa Zaheen living room in Jolshiri, Dhaka — gilded damask sofas and armchairs beneath a gallery wall and brass globe pendant",
+      hero: "Casa Zaheen interior, Jolshiri, Dhaka — neoclassical damask settee and armchairs beside a glazed partition to the dining area",
+      bento: [
+        "Casa Zaheen kitchen — cream handleless cabinetry with black trim, a freestanding range cooker and marble-effect worktops",
+        "Casa Zaheen dining room — cascading glass chandelier over a six-seat table, a lit crockery cabinet and fluted timber panels",
+        "Casa Zaheen utility kitchen — grey stone-effect wall, under-cabinet lighting, a microwave, chest freezer and black fridge",
+        "Casa Zaheen hallway — grey upholstered chaise bench beneath a gold-framed textured plaster artwork and a backlit arched niche",
+        "Casa Zaheen master bedroom — backlit panelled headboard wall, taupe bedding and a glass-fronted walk-in wardrobe beyond",
+        "Casa Zaheen bedroom — white headboard wall with gold chevron inlays, tufted end bench and a study desk with grey swivel chair",
+        "Casa Zaheen display wall — backlit fluted shelving in walnut and white beside glass shelves, behind a gilded damask sofa",
+        "Casa Zaheen bedroom media wall — floating white TV unit, a vanity with arched mirrors and a cream bouclé armchair",
+      ],
+      before: "Casa Zaheen bedroom before renovation — bare plastered walls, loose wiring, leaning planks and paint buckets on a dusty floor",
+      after: "Casa Zaheen bedroom after renovation — velvet headboard on a walnut bed frame, backlit cream panels and pampas grass décor",
+      challengesMain: "Casa Zaheen sitting area — paired gilded damask armchairs before a white-framed glass partition, with globe pendants above",
+      challengesBottom: "Casa Zaheen study nook — built-in desk set between white wardrobes and lit walnut shelves, with a grey swivel chair",
+    },
   },
 
 
@@ -173,11 +211,30 @@ export const projects: Project[] = [
     ],
 
     highlightSlides: [
-      { index: "01", audience: "Heritage-Inspired Patterns.", image: "/images/projects/eleni/slider1.webp" },
-      { index: "02", audience: "Arched Display Niches.", image: "/images/projects/eleni/slider2.webp" },
-      { index: "03", audience: "Statement Lighting.", image: "/images/projects/eleni/slider3.webp" },
-      { index: "04", audience: "Rich Wood Detailing.", image: "/images/projects/eleni/slider4.webp" },
-    ]
+      { index: "01", audience: "Heritage-Inspired Patterns.", image: "/images/projects/eleni/slider1.webp", alt: "Eleni heritage-inspired patterns — carved lattice screens framing a lit garment alcove, with cream poufs and potted plants" },
+      { index: "02", audience: "Arched Display Niches.", image: "/images/projects/eleni/slider2.webp", alt: "Eleni arched display niches — walnut-framed alcoves of white garments and a slatted wooden counter beneath a brass chandelier" },
+      { index: "03", audience: "Statement Lighting.", image: "/images/projects/eleni/slider3.webp", alt: "Eleni statement lighting — wrought-metal candle chandelier over lounge chairs, reflected in a carved-frame mirror" },
+      { index: "04", audience: "Rich Wood Detailing.", image: "/images/projects/eleni/slider4.webp", alt: "Eleni rich wood detailing — symmetrical walnut wardrobes with carved fretwork plinths and a coffered timber ceiling" },
+    ],
+
+    imageAlts: {
+      card: "Eleni bridal boutique in Banani, Dhaka — arched walnut garment bays, carved lattice panels, chandelier and grey armchairs",
+      hero: "Eleni boutique interior design, Banani 11 — backlit shirt shelving, counter stools and garment rails on marble floors",
+      bento: [
+        "Eleni beauty section checkout — marble-front counter with POS screens, pampas grass vase and lit skincare shelves",
+        "Eleni folded-garment wall — arched open shelving of stacked clothes above an upholstered bench and round cream poufs",
+        "Eleni saree section — wooden shelves of folded sarees, fabrics draped on wall pegs and cream poufs under a vaulted ceiling",
+        "Eleni skincare display — bronze-framed 'Skin Care' shelving beside backlit arched niches and stone-clad cabinets",
+        "Eleni boutique aisle — symmetrical arched wardrobes of hanging garments, coffered timber ceiling and a lounge rug",
+        "Eleni beauty hall from the till — three arched glass cabinets, side shelving and a stone plinth under a starburst chandelier",
+        "Eleni 'Beauty Mall' corner — white panelled checkout desk, backlit arched product niches and open cosmetics shelving",
+        "Eleni clothing department — timber-and-brass garment rails, a central display plinth and a glazed shopfront beyond",
+      ],
+      before: "Eleni before renovation — bare plastered shell with rough arched wall niches, exposed ceiling framing and a workbench",
+      after: "Eleni after renovation — bridal lounge with plum sofa, armchair and white dresses in arched walnut bays under a chandelier",
+      challengesMain: "Eleni retail interior — two crystal chandeliers, coffered wood ceiling, arched garment bays and armchairs on a cream rug",
+      challengesBottom: "Eleni shirt display — arched oak shelving of folded shirts behind a white marble cash counter with a rust-toned front",
+    },
   },
 
   {
@@ -227,11 +284,30 @@ export const projects: Project[] = [
     ],
 
     highlightSlides: [
-      { index: "01", audience: "Ambient Lighting.", image: "/images/projects/green-hub/slider1.webp" },
-      { index: "02", audience: "Biophilic Design.", image: "/images/projects/green-hub/slider2.webp" },
-      { index: "03", audience: "Brand Integration.", image: "/images/projects/green-hub/slider3.webp" },
-      { index: "04", audience: "Flexible Workspaces.", image: "/images/projects/green-hub/slider4.webp" },
-    ]
+      { index: "01", audience: "Ambient Lighting.", image: "/images/projects/green-hub/slider1.webp", alt: "Green Hub ambient lighting — suspended linear lights and downlights over a long shared desk, with amber-walled offices beyond" },
+      { index: "02", audience: "Biophilic Design.", image: "/images/projects/green-hub/slider2.webp", alt: "Green Hub biophilic design — trailing plants and globe lights over a green locker wall, with potted trees on the desks" },
+      { index: "03", audience: "Brand Integration.", image: "/images/projects/green-hub/slider3.webp", alt: "Green Hub brand integration — logo panel on timber slats, sunrise mural and orange accent walls framing the workstations" },
+      { index: "04", audience: "Flexible Workspaces.", image: "/images/projects/green-hub/slider4.webp", alt: "Green Hub flexible workspaces — open desks, movable cube seats and lockers sharing one bright co-working floor" },
+    ],
+
+    imageAlts: {
+      card: "Green Hub Co-Working Space, North Dhanmondi, Dhaka — oak bench desks, green-seated mesh chairs and an orange feature wall",
+      hero: "Green Hub co-working interior in North Dhanmondi — open-plan desks, green carpet tiles, sunrise mural and colourful poufs",
+      bento: [
+        "Green Hub breakout corner — sunrise landscape mural, green, yellow and coral cube seats and a planted slatted screen",
+        "Green Hub open workspace — oak desks with laptops, grey mesh chairs and glass-walled offices in terracotta and green",
+        "Green Hub hot-desking zone — rows of oak desks under black linear pendants, with yellow and blue meeting rooms behind glass",
+        "Green Hub workstation cluster — black-framed oak desks, teal-seated chairs, a potted tree and a lime-green room behind",
+        "Green Hub co-working floor — shared desks under linear pendants, a sunrise mural and hanging greenery towards reception",
+        "Green Hub reception — fluted front desk with under-glow lighting before a slatted wall of potted trailing plants",
+        "Green Hub team desks — teal-and-grey mesh chairs at a shared oak table, white pedestals and glazed green and coral offices",
+        "Green Hub workspace by the mural — laptops on oak desks facing colourful cube seats, with timber slat panelling beyond",
+      ],
+      before: "Green Hub before renovation — stripped concrete floor plate with exposed services, gypsum board stacks and paint buckets",
+      after: "Green Hub after renovation — finished open-plan office with oak bench desks, teal chairs, slatted wall and glass offices",
+      challengesMain: "Green Hub locker wall — stepped dark green lockers with potted plants under 'You get what you work for' lettering",
+      challengesBottom: "Green Hub office interior design — four-person oak workstation on chequered green-and-grey carpet beside a locker wall",
+    },
   },
 
 
@@ -394,6 +470,7 @@ export const projects: Project[] = [
     ],
 
     imageAlts: {
+      card: "PTI Skyline mixed-use tower in Kalshi, Mirpur, Dhaka — night aerial of the lit rooftop pool and stacked green balconies",
       hero: "PTI Skyline mixed-use building in Kalshi, Mirpur, Dhaka — dusk aerial view of the rooftop pool and planted terraces",
       bento: [
         "PTI Skyline tower by day — full façade with projecting balconies, planters and a glazed commercial base",
@@ -405,7 +482,6 @@ export const projects: Project[] = [
         "PTI Skyline corner view by day — staggered balconies, planters and the rooftop frame",
         "PTI Skyline street-level entrance at night — lit lobby, glazed commercial bays and landscaped frontage",
       ],
-      video: "PTI Skyline apartment interior — kitchen with breakfast bar and pendant lights",
       after: "PTI Skyline final design — glazed commercial base, planted terraces and main entrance at street level",
       challengesMain: "PTI Skyline residential tower — balcony rhythm, planters and rooftop frame against a clear sky",
       challengesBottom: "PTI Skyline façade detail — black-framed glazing on the commercial floors beneath planted balconies",
@@ -461,10 +537,30 @@ export const projects: Project[] = [
 
     highlightLabel: "Design Highlights",
     highlightSlides: [
-      { index: "01", audience: "Rich Wooden Expressions", image: "/images/projects/blue-horizon/slider1.webp" },
-      { index: "02", audience: "Neo-Classical Detailing", image: "/images/projects/blue-horizon/slider2.webp" },
-      { index: "03", audience: "Warm, Harmonious Materials", image: "/images/projects/blue-horizon/slider3.webp" },
-      { index: "04", audience: "Timeless Two-Level Cohesion", image: "/images/projects/blue-horizon/slider4.webp" },
+      { index: "01", audience: "Rich Wooden Expressions", image: "/images/projects/blue-horizon/slider1.webp", alt: "Blue Horizon master bedroom — grey panelled wall, brass drop pendants, wood-topped nightstand and a curved armchair" },
+      { index: "02", audience: "Neo-Classical Detailing", image: "/images/projects/blue-horizon/slider2.webp", alt: "Blue Horizon bespoke display joinery — dress uniforms, ceremonial swords and fluted walnut cabinets beside a glass vitrine" },
+      { index: "03", audience: "Warm, Harmonious Materials", image: "/images/projects/blue-horizon/slider3.webp", alt: "Blue Horizon kitchen in a harmonious palette — sage green and white cabinetry, marble-veined splashback and a timber door" },
+      { index: "04", audience: "Timeless Two-Level Cohesion", image: "/images/projects/blue-horizon/slider4.webp", alt: "Blue Horizon study nook — L-shaped wood desk, gaming chair and shelving beside a glass screen overlooking the stairwell" },
     ],
+
+    imageAlts: {
+      card: "Blue Horizon duplex in Jolshiri — serene master bedroom with low platform bed, panelled wall and linen drapes",
+      hero: "Blue Horizon residence in Jolshiri, Dhaka — bedroom with fluted wall panels, teal-and-gold artwork and sheer curtains",
+      bento: [
+        "Blue Horizon bedroom — upholstered bed, knitted pouf and textured rug framed by fluted panels and a ceiling fan",
+        "Blue Horizon dining area — round wooden table with carved shield-back chairs beside sheer curtains and a potted palm",
+        "Blue Horizon bedroom media wall — floating console, wall-mounted TV and a glass-fronted timber bookcase",
+        "Blue Horizon study corner — wood-and-white desk, open shelving, black task lamp and a white swivel chair",
+        "Blue Horizon master suite — cream platform bed, black linear wall lights and an accent armchair by tall windows",
+        "Blue Horizon compact bedroom — tufted grey headboard, full-height walnut wardrobe and a slim pendant by the window",
+        "Blue Horizon custom wardrobe — floor-to-ceiling wood-veneer cabinetry with a lit display niche and marble floor",
+        "Blue Horizon living room — TV wall flanked by geometric display shelves, opening onto a dining nook with oval-back chairs",
+      ],
+      video: "Blue Horizon kitchen — breakfast bar with fluted timber base, tan leather stools and built-in ovens",
+      before: "Blue Horizon before renovation — bare concrete room with exposed wiring, metal stud framing and city-view windows",
+      after: "Blue Horizon in Jolshiri after renovation — white wardrobe with slim bar handles, walnut doors and sheer-draped windows",
+      challengesMain: "Blue Horizon open-plan space — glass-and-walnut screen, fluted breakfast bar and a brass sputnik chandelier",
+      challengesBottom: "Blue Horizon lounge — grey sectional sofa against neo-classical wall mouldings, gold-veined art and glass sconces",
+    },
   },
 ];

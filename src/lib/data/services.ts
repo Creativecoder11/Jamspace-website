@@ -81,6 +81,7 @@ export const homeServices: (Service & { href: string })[] = [
     description:
       "We design residential and commercial interiors around everyday routines, the way teams work and how customers experience a space.",
     image: "/images/services-residential-1.webp",
+    imageAlt: "Interior design for homes — warm-lit lounge with bouclé sofas, a fluted wood coffee table and amber drapes",
     href: "/services/interior-design",
     subServices: [
       { label: "Residential Interiors" },
@@ -97,6 +98,7 @@ export const homeServices: (Service & { href: string })[] = [
     description:
       "We develop concepts and layouts for residential and commercial buildings, considering how they relate to the site and how people will use them.",
     image: "/images/projects/pti/hero.webp",
+    imageAlt: "Architectural design for a Dhaka mixed-use tower — dusk aerial of rooftop pool, terrace gardens and balconies",
     href: "/services/architectural-design",
     subServices: [
       { label: "Residential Buildings" },
@@ -113,6 +115,7 @@ export const homeServices: (Service & { href: string })[] = [
     description:
       "We design and build bespoke furniture, cabinetry and fitted storage for homes and businesses, with production and installation agreed for each commission.",
     image: "/images/projects/taqwaa/bento-mid.webp",
+    imageAlt: "Custom furniture — walnut breakfast counter with backlit base, slatted timber shelving screen and black bar stools",
     href: "/services/custom-furniture",
     subServices: [
       { label: "Bespoke Furniture" },
@@ -129,6 +132,7 @@ export const homeServices: (Service & { href: string })[] = [
     description:
       "We provide design guidance, space planning and 2D and 3D visualisation to help you understand the possibilities for your project.",
     image: "/images/services-consultation-1.webp",
+    imageAlt: "Design consultancy and visualisation — hands sketching a building plan beside architecture magazines and coffee",
     href: "/services/consultancy-visualisation",
     subServices: [
       { label: "Design Consultation" },
