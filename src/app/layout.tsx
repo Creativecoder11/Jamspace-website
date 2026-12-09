@@ -78,19 +78,19 @@ export default function RootLayout({
         {/* Google Consent Mode defaults — must run before GTM/GA load */}
         <script dangerouslySetInnerHTML={{ __html: consentDefaultsScript }} />
 
-        {/* Google Tag Manager (Server-Side) */}
+        {/* PixelFly Loader (GTM Server-Side) */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src="https://data.jamroll.space/8sow6wxzisoaf.js?"+i;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','5abyim=DwVSND03VScrKz1AMUIqURBcXV1YXBwZWwsOHhsVFBtIEh8SCh8%3D');`,
+            __html: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src='https://data.jamroll.space/pf.js?c='+i;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','PMJR3X8R');`,
           }}
         />
-        {/* End Google Tag Manager */}
+        {/* End PixelFly Loader */}
       </head>
       <body className="min-h-screen font-sans antialiased" suppressHydrationWarning>
         {/* Google Tag Manager (noscript) */}
         <noscript>
           <iframe
-            src="https://data.jamroll.space/ns.html?id=GTM-PMJR3X8R"
+            src={`https://data.jamroll.space/ns.html?id=${gtmId}`}
             height="0"
             width="0"
             style={{ display: "none", visibility: "hidden" }}
